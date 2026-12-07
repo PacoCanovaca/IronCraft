@@ -1,7 +1,7 @@
 # AGENTS.md
 
 ## 1. Project & Monorepo Layout
-Cross-platform workout management app (**Web, Android, iOS**). Phase 1: manual workout creation (straight sets, supersets, circuits; timed rest, EMOM, AMRAP, min-time, Tabata) & execution. Phase 2: AI workout generation in backend.
+IronCraft is a cross-platform workout management app (**Web, Android, iOS**). Phase 1: manual workout creation (straight sets, supersets, circuits; timed rest, EMOM, AMRAP, min-time, Tabata) & execution. Phase 2: AI workout generation in backend.
 
 - `/frontend` — Flutter 3.x (pinned via FVM), Dart
 - `/backend` — Python 3.12+, FastAPI `0.115+`, `uv`, SQLAlchemy `2.0+` (async + `asyncpg`), Pydantic v2, Alembic
