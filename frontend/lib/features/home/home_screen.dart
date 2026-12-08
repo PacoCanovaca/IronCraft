@@ -1,9 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ironcraft/core/config/app_config.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
+import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:ironcraft/features/health/health_provider.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -12,7 +13,9 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
+    final authState = ref.watch(authProvider);
     final healthAsync = ref.watch(healthProvider);
+    final user = authState.user;
 
     return Scaffold(
       body: SafeArea(
@@ -41,12 +44,83 @@ class HomeScreen extends ConsumerWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppSpacing.xl),
+                  if (user != null) ...[
+                    Container(
+                      padding: const EdgeInsets.all(AppSpacing.lg),
+                      decoration: BoxDecoration(
+                        color: tokens.card,
+                        borderRadius: BorderRadius.circular(tokens.cardRadius),
+                        border: Border.all(color: tokens.border),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.sm,
+                            children: [
+                              Text(
+                                user.fullName ?? user.email,
+                                style: theme.textTheme.titleMedium,
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: AppSpacing.xs,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: tokens.info.withValues(alpha: 0.14),
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.pill),
+                                  border: Border.all(color: tokens.info),
+                                ),
+                                child: Text(
+                                  '${AppStrings.roleLabel}: ${user.role.toUpperCase()}',
+                                  style: AppTypography.mono.copyWith(
+                                    color: tokens.info,
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            '${AppStrings.signedInAs} ${user.email}',
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          Semantics(
+                            identifier: 'sign-out-button',
+                            child: OutlinedButton.icon(
+                              key: const Key('sign_out_button'),
+                              onPressed: () =>
+                                  ref.read(authProvider.notifier).logout(),
+                              icon: const Icon(Icons.logout_rounded, size: 18),
+                              label: const Text(AppStrings.signOutButton),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.textPrimary,
+                                side: BorderSide(color: tokens.border),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.md),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                  ],
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.lg),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
+                      color: tokens.card,
                       borderRadius: BorderRadius.circular(tokens.cardRadius),
-                      border: Border.all(color: tokens.surfaceBorder),
+                      border: Border.all(color: tokens.border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,21 +135,21 @@ class HomeScreen extends ConsumerWidget {
                               AppStrings.apiStatusLabel,
                               style: theme.textTheme.titleMedium,
                             ),
-                            _StatusBadge(healthAsync: healthAsync, tokens: tokens),
+                            _StatusBadge(healthAsync: healthAsync),
                           ],
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           AppConfig.apiBaseUrl,
-                          style: theme.textTheme.bodyMedium,
+                          style: AppTypography.mono.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.lg),
                         SizedBox(
                           width: double.infinity,
                           child: Semantics(
                             identifier: 'refresh-health-button',
-                            label: AppStrings.checkApiButton,
-                            button: true,
                             child: ElevatedButton(
                               key: const Key('refresh_health_button'),
                               onPressed: () => ref.invalidate(healthProvider),
@@ -97,17 +171,16 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.healthAsync, required this.tokens});
+  const _StatusBadge({required this.healthAsync});
 
   final AsyncValue<HealthStatus> healthAsync;
-  final AppThemeTokens tokens;
 
   @override
   Widget build(BuildContext context) {
     final (label, color) = healthAsync.when(
       data: (health) => (
         '${AppStrings.apiStatusOnline} (${health.environment})',
-        tokens.success,
+        AppColors.brand,
       ),
       loading: () => (AppStrings.apiStatusChecking, AppColors.textSecondary),
       error: (_, _) => (AppStrings.apiStatusOffline, AppColors.error),
@@ -115,14 +188,13 @@ class _StatusBadge extends StatelessWidget {
 
     return Semantics(
       identifier: 'api-status-badge',
-      label: label,
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
           vertical: AppSpacing.xs,
         ),
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.16),
+          color: color.withValues(alpha: 0.14),
           borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(color: color),
         ),

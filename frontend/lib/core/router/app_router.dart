@@ -1,11 +1,81 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/theme/app_tokens.dart';
+import 'package:ironcraft/features/auth/auth_provider.dart';
+import 'package:ironcraft/features/auth/forgot_password_screen.dart';
+import 'package:ironcraft/features/auth/login_screen.dart';
+import 'package:ironcraft/features/auth/register_screen.dart';
+import 'package:ironcraft/features/auth/reset_password_screen.dart';
 import 'package:ironcraft/features/home/home_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void refresh() => notifyListeners();
+}
 
 final routerProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  final refreshNotifier = _RouterRefreshNotifier();
+  ref.listen<AuthState>(authProvider, (prev, next) {
+    if (prev?.status != next.status) {
+      refreshNotifier.refresh();
+    }
+  });
+  ref.onDispose(refreshNotifier.dispose);
+
+  final router = GoRouter(
     initialLocation: '/',
+    refreshListenable: refreshNotifier,
+    redirect: (context, state) {
+      final status = ref.read(authProvider).status;
+      final location = state.matchedLocation;
+      final isRecoveryRoute =
+          location == '/forgot-password' || location == '/reset-password';
+      if (isRecoveryRoute) return null;
+
+      final isAuthRoute = location == '/login' || location == '/register';
+
+      if (status == AuthStatus.initializing) {
+        return location == '/splash' ? null : '/splash';
+      }
+
+      if (status == AuthStatus.unauthenticated) {
+        return isAuthRoute ? null : '/login';
+      }
+
+      if (isAuthRoute || location == '/splash') {
+        return '/';
+      }
+      return null;
+    },
     routes: [
+      GoRoute(
+        path: '/splash',
+        name: 'splash',
+        builder: (context, state) => const _SessionSplashScreen(),
+      ),
+      GoRoute(
+        path: '/login',
+        name: 'login',
+        builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        name: 'register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        name: 'forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        name: 'reset-password',
+        builder: (context, state) => ResetPasswordScreen(
+          token: state.uri.queryParameters['token'],
+        ),
+      ),
       GoRoute(
         path: '/',
         name: 'home',
@@ -13,4 +83,30 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ],
   );
+
+  ref.onDispose(router.dispose);
+  return router;
 });
+
+class _SessionSplashScreen extends StatelessWidget {
+  const _SessionSplashScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(color: AppColors.brand),
+            const SizedBox(height: AppSpacing.md),
+            Text(
+              AppStrings.restoringSession,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

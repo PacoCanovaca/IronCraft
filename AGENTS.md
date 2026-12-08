@@ -6,7 +6,7 @@ IronCraft is a cross-platform workout management app (**Web, Android, iOS**). Ph
 - `/frontend` — Flutter 3.x (pinned via FVM), Dart
 - `/backend` — Python 3.12+, FastAPI `0.115+`, `uv`, SQLAlchemy `2.0+` (async + `asyncpg`), Pydantic v2, Alembic
 - `/e2e` — Playwright (E2E & Visual QA against Flutter Web)
-- `/docs` — Architecture docs (`plan.md`)
+- `/docs` — Architecture & design docs (`plan_de_arquitectura.md`, `designPlan.md`)
 - `docker-compose.yml` — PostgreSQL 16/17 (local infra). Flutter and FastAPI run natively on host.
 
 ---
@@ -33,6 +33,7 @@ IronCraft is a cross-platform workout management app (**Web, Android, iOS**). Ph
 - **Core Domain Hierarchy:** `routines` → `workout_blocks` (grouping type, time protocol, `JSONB` for protocol params) → `block_exercises` (exercise ref, order, sets, reps, weight).
 
 ### Frontend (`/frontend`)
+- **Visual Design Reference:** ALWAYS review `docs/designPlan.md` before making any visual design decision (creating or editing screens, layouts, or visual components).
 - **Design System:** Centralized Dart Design Tokens (`AppColors`, `AppSpacing`, `AppRadius`, `AppTypography`) via `ThemeData` and `ThemeExtension`. Do NOT use CSS/Tailwind.
 - **State Management (Riverpod v2/v3):**
   - Server state: `AsyncNotifierProvider` / `FutureProvider` (invalidate with `ref.invalidate(...)` after mutations).

@@ -15,11 +15,13 @@ class Settings(BaseSettings):
     app_name: str = "IronCraft API"
     app_env: Literal["development", "test", "production"] = "development"
 
-    database_url: str = "postgresql+asyncpg://ironcraft:ironcraft@localhost:5432/ironcraft"
+    database_url: str = "postgresql+asyncpg://ironcraft:ironcraft@localhost:5433/ironcraft"
 
-    jwt_secret_key: str = "change-me-in-production"
+    jwt_secret_key: str = "change-me-in-production-use-at-least-32-bytes"
     access_token_expire_minutes: int = 30
     refresh_token_expire_days: int = 14
+    password_reset_expire_minutes: int = 30
+    frontend_base_url: str = "http://localhost:8080"
 
     cors_origins: list[str] = ["http://localhost:8080", "http://127.0.0.1:8080"]
 
