@@ -13,12 +13,17 @@ from app.core.security import decode_access_token
 from app.models.user import User, UserRole
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
+from app.services.exercise_service import ExerciseService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
 def get_auth_service(db: Annotated[AsyncSession, Depends(get_db)]) -> AuthService:
     return AuthService(db)
+
+
+def get_exercise_service(db: Annotated[AsyncSession, Depends(get_db)]) -> ExerciseService:
+    return ExerciseService(db)
 
 
 async def get_current_user(

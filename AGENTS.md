@@ -77,6 +77,8 @@ IronCraft is a cross-platform workout management app (**Web, Android, iOS**). Ph
 
 ## 5. Key Commands
 
+- **Starting Local Servers:** Whenever asked to start/spin up the local servers, ALWAYS ensure Docker Desktop is running (launch `C:\Program Files\Docker\Docker\Docker Desktop.exe` detached via `Invoke-CimMethod -ClassName Win32_Process -MethodName Create` so it survives command exit, and wait for `docker info` if stopped), then run `docker compose up -d` (PostgreSQL DB container) automatically alongside FastAPI (`8000`) and Flutter Web (`8080`).
+
 ```bash
 # Infra
 docker compose up -d

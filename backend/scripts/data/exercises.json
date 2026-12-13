@@ -1,0 +1,162 @@
+[
+  {
+    "slug": "barbell-back-squat",
+    "name": "Barbell Back Squat",
+    "description": "Foundational lower-body compound lift targeting quadriceps, glutes, and core stability.",
+    "muscle_group": "quadriceps",
+    "equipment": "barbell",
+    "exercise_type": "compound"
+  },
+  {
+    "slug": "conventional-deadlift",
+    "name": "Conventional Deadlift",
+    "description": "Full posterior-chain hinge pulling a loaded barbell from the floor to lockout.",
+    "muscle_group": "hamstrings",
+    "equipment": "barbell",
+    "exercise_type": "compound"
+  },
+  {
+    "slug": "barbell-bench-press",
+    "name": "Barbell Bench Press",
+    "description": "Horizontal pressing compound movement for chest, anterior deltoids, and triceps.",
+    "muscle_group": "chest",
+    "equipment": "barbell",
+    "exercise_type": "compound"
+  },
+  {
+    "slug": "pull-up",
+    "name": "Pull-Up",
+    "description": "Vertical bodyweight pull building lat width, upper back strength, and grip.",
+    "muscle_group": "back",
+    "equipment": "pull_up_bar",
+    "exercise_type": "compound"
+  },
+  {
+    "slug": "standing-overhead-press",
+    "name": "Standing Overhead Press",
+    "description": "Strict vertical barbell press developing shoulders, triceps, and trunk bracing.",
+    "muscle_group": "shoulders",
+    "equipment": "barbell",
+    "exercise_type": "compound"
+  },
+  {
+    "slug": "bent-over-barbell-row",
+    "name": "Bent-Over Barbell Row",
+    "description": "Horizontal pull strengthening mid-back, lats, rear deltoids, and biceps.",
+    "muscle_group": "back",
+    "equipment": "barbell",
+    "exercise_type": "compound"
+  },
+  {
+    "slug": "bulgarian-split-squat",
+    "name": "Bulgarian Split Squat",
+    "description": "Unilateral dumbbell squat elevating the rear foot for quad and glute hypertrophy.",
+    "muscle_group": "glutes",
+    "equipment": "dumbbell",
+    "exercise_type": "compound"
+  },
+  {
+    "slug": "romanian-deadlift",
+    "name": "Romanian Deadlift",
+    "description": "Hip-hinge variation emphasizing eccentric hamstring stretch and glute lockout.",
+    "muscle_group": "hamstrings",
+    "equipment": "barbell",
+    "exercise_type": "compound"
+  },
+  {
+    "slug": "parallel-bar-dips",
+    "name": "Parallel Bar Dips",
+    "description": "Bodyweight pushing compound targeting lower chest, anterior shoulders, and triceps.",
+    "muscle_group": "chest",
+    "equipment": "bodyweight",
+    "exercise_type": "compound"
+  },
+  {
+    "slug": "kettlebell-swing",
+    "name": "Kettlebell Swing",
+    "description": "Explosive hip-hinge conditioning movement engaging glutes, hamstrings, and core.",
+    "muscle_group": "full_body",
+    "equipment": "kettlebell",
+    "exercise_type": "compound"
+  },
+  {
+    "slug": "barbell-bicep-curl",
+    "name": "Barbell Bicep Curl",
+    "description": "Classic elbow-flexion isolation movement targeting both heads of the biceps.",
+    "muscle_group": "biceps",
+    "equipment": "barbell",
+    "exercise_type": "isolation"
+  },
+  {
+    "slug": "leg-extension",
+    "name": "Leg Extension",
+    "description": "Machine knee-extension exercise isolating the quadriceps through full contraction.",
+    "muscle_group": "quadriceps",
+    "equipment": "machine",
+    "exercise_type": "isolation"
+  },
+  {
+    "slug": "seated-leg-curl",
+    "name": "Seated Leg Curl",
+    "description": "Machine knee-flexion movement isolating the hamstrings in a lengthened position.",
+    "muscle_group": "hamstrings",
+    "equipment": "machine",
+    "exercise_type": "isolation"
+  },
+  {
+    "slug": "dumbbell-lateral-raise",
+    "name": "Dumbbell Lateral Raise",
+    "description": "Shoulder abduction isolation focusing on the medial deltoid.",
+    "muscle_group": "shoulders",
+    "equipment": "dumbbell",
+    "exercise_type": "isolation"
+  },
+  {
+    "slug": "cable-tricep-pushdown",
+    "name": "Cable Tricep Pushdown",
+    "description": "Constant-tension elbow-extension isolation targeting the triceps.",
+    "muscle_group": "triceps",
+    "equipment": "cable",
+    "exercise_type": "isolation"
+  },
+  {
+    "slug": "cable-chest-fly",
+    "name": "Cable Chest Fly",
+    "description": "Horizontal adduction isolation maintaining peak tension across the pectorals.",
+    "muscle_group": "chest",
+    "equipment": "cable",
+    "exercise_type": "isolation"
+  },
+  {
+    "slug": "standing-calf-raise",
+    "name": "Standing Calf Raise",
+    "description": "Plantar-flexion isolation emphasizing the gastrocnemius with full stretch at bottom.",
+    "muscle_group": "calves",
+    "equipment": "machine",
+    "exercise_type": "isolation"
+  },
+  {
+    "slug": "cable-face-pull",
+    "name": "Cable Face Pull",
+    "description": "External-rotation pull targeting rear deltoids, rhomboids, and rotator cuff health.",
+    "muscle_group": "shoulders",
+    "equipment": "cable",
+    "exercise_type": "isolation"
+  },
+  {
+    "slug": "hanging-leg-raise",
+    "name": "Hanging Leg Raise",
+    "description": "Core flexion exercise hanging from a bar for lower-abdominal and hip-flexor control.",
+    "muscle_group": "core",
+    "equipment": "pull_up_bar",
+    "exercise_type": "isolation"
+  },
+  {
+    "slug": "dumbbell-hammer-curl",
+    "name": "Dumbbell Hammer Curl",
+    "description": "Neutral-grip curl isolating the brachialis, brachioradialis, and long head of biceps.",
+    "muscle_group": "biceps",
+    "equipment": "dumbbell",
+    "exercise_type": "isolation"
+  }
+]
