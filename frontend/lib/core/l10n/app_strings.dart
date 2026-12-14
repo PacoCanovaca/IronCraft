@@ -78,4 +78,38 @@ abstract final class AppStrings {
   static const String apiStatusOffline = 'Unavailable';
   static const String checkApiButton = 'Refresh status';
   static const String unexpectedError = 'Unexpected network error';
+
+  // Navigation
+  static const String navHome = 'Home';
+  static const String navExercises = 'Exercises';
+  static const String navRoutines = 'Routines';
+  static const String navProfile = 'Profile';
+  static const String openMenuTooltip = 'Toggle navigation menu';
+
+  // Exercise Catalog
+  static const String catalogTitle = 'Exercise Library';
+  static const String catalogSubtitle =
+      'Explore global movements by muscle group, equipment, and specificity.';
+  static const String searchExercisesHint = 'Search by name, muscle, or equipment...';
+  static const String filtersButton = 'Filters';
+  static const String filterExerciseType = 'Exercise type';
+  static const String filterMuscleGroup = 'Muscle group';
+  static const String filterEquipment = 'Equipment';
+  static const String clearFilters = 'Clear filters';
+  static const String retryButton = 'Try again';
+  static const String catalogLoadError = 'Could not load exercises';
+  static const String noExercisesFound = 'No exercises match your filters';
+  static const String exercisesCountSuffix = 'EXERCISES';
+
+  // Exercise Detail
+  static const String backToCatalog = 'Back to library';
+  static const String primaryMuscleLabel = 'Primary Muscle';
+  static const String equipmentLabel = 'Equipment';
+  static const String movementTypeLabel = 'Movement Type';
+  static const String overviewLabel = 'Execution Overview';
+  static const String noDescriptionAvailable =
+      'Follow controlled concentric and eccentric form throughout the full range of motion.';
+  static const String exerciseNotFoundTitle = 'Exercise not found';
+  static const String exerciseNotFoundBody =
+      'The requested movement could not be located in the global library.';
 }

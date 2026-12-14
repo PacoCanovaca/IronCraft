@@ -25,6 +25,11 @@ class Settings(BaseSettings):
 
     cors_origins: list[str] = ["http://localhost:8080", "http://127.0.0.1:8080"]
 
+    cloudinary_cloud_name: str = ""
+    cloudinary_api_key: str = ""
+    cloudinary_api_secret: str = ""
+    cloudinary_folder: str = "ironcraft/exercises"
+
     @field_validator("cors_origins")
     @classmethod
     def reject_wildcard_origin(cls, origins: list[str]) -> list[str]:

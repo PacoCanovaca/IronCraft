@@ -66,6 +66,11 @@ def test_seed_exercises_is_idempotent_and_get_exercises_endpoint() -> None:
                 assert all_body["meta"]["total"] >= 20
                 types = {item["exercise_type"] for item in all_body["data"]}
                 assert types == {"compound", "isolation"}
+                assert all(
+                    item["animation_url"].startswith("https://res.cloudinary.com/")
+                    and item["animation_url"].endswith(f"/{item['slug']}.gif")
+                    for item in all_body["data"]
+                )
 
                 # Filtered list -> 200
                 filtered = await client.get(

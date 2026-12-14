@@ -41,6 +41,7 @@ class Exercise(BaseModelMixin, Base):
     slug: Mapped[str] = mapped_column(String(120), unique=True, index=True, nullable=False)
     name: Mapped[str] = mapped_column(String(120), unique=True, index=True, nullable=False)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    animation_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
     muscle_group: Mapped[MuscleGroup] = mapped_column(
         Enum(
             MuscleGroup,

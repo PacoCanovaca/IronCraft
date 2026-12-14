@@ -7,7 +7,9 @@ import 'package:ironcraft/features/auth/forgot_password_screen.dart';
 import 'package:ironcraft/features/auth/login_screen.dart';
 import 'package:ironcraft/features/auth/register_screen.dart';
 import 'package:ironcraft/features/auth/reset_password_screen.dart';
-import 'package:ironcraft/features/home/home_screen.dart';
+import 'package:ironcraft/features/exercises/exercise_catalog_screen.dart';
+import 'package:ironcraft/features/exercises/exercise_detail_screen.dart';
+import 'package:ironcraft/features/exercises/exercise_models.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -78,8 +80,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/',
-        name: 'home',
-        builder: (context, state) => const HomeScreen(),
+        name: 'catalog',
+        builder: (context, state) => const ExerciseCatalogScreen(),
+      ),
+      GoRoute(
+        path: '/exercises/:slug',
+        name: 'exercise-detail',
+        builder: (context, state) => ExerciseDetailScreen(
+          slug: state.pathParameters['slug']!,
+          initialExercise: state.extra is Exercise
+              ? state.extra as Exercise
+              : null,
+        ),
       ),
     ],
   );

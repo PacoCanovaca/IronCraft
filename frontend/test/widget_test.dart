@@ -10,6 +10,9 @@ import 'package:ironcraft/features/auth/auth_models.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:ironcraft/features/auth/auth_repository.dart';
 import 'package:ironcraft/features/auth/reset_password_screen.dart';
+import 'package:ironcraft/features/exercises/exercise_catalog_screen.dart';
+import 'package:ironcraft/features/exercises/exercise_models.dart';
+import 'package:ironcraft/features/exercises/exercise_provider.dart';
 import 'package:ironcraft/features/health/health_provider.dart';
 import 'package:ironcraft/main.dart';
 import 'package:material_ui/material_ui.dart';
@@ -312,5 +315,168 @@ void main() {
     await tester.tap(find.byKey(const Key('reset_submit_button')));
     await tester.pumpAndSettle();
     expect(find.text(AppStrings.passwordUpdatedTitle), findsWidgets);
+  });
+
+  test('catalogCrossAxisCount scales from 2 on mobile up to max 5 on desktop', () {
+    expect(catalogCrossAxisCount(360), 2);
+    expect(catalogCrossAxisCount(599), 2);
+    expect(catalogCrossAxisCount(600), 3);
+    expect(catalogCrossAxisCount(900), 4);
+    expect(catalogCrossAxisCount(1200), 5);
+    expect(catalogCrossAxisCount(1920), 5);
+  });
+
+  test('Exercise.thumbnailUrl extracts static first frame from Cloudinary GIF', () {
+    const exercise = Exercise(
+      id: '1',
+      slug: 'barbell-back-squat',
+      name: 'Barbell Back Squat',
+      muscleGroup: 'quadriceps',
+      equipment: 'barbell',
+      exerciseType: 'compound',
+      animationUrl:
+          'https://res.cloudinary.com/axjiogpi/image/upload/v1/ironcraft/exercises/barbell-back-squat.gif',
+    );
+    expect(
+      exercise.thumbnailUrl,
+      'https://res.cloudinary.com/axjiogpi/image/upload/pg_1,f_png,w_360/v1/ironcraft/exercises/barbell-back-squat.gif',
+    );
+  });
+
+  testWidgets('authenticated user lands on catalog grid and opens exercise detail', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final storage = _MemoryTokenStorage();
+    await storage.write(
+      const StoredSessionTokens(
+        accessToken: 'access-123',
+        refreshToken: 'refresh-456',
+      ),
+    );
+
+    const sampleExercises = [
+      Exercise(
+        id: '1',
+        slug: 'barbell-back-squat',
+        name: 'Barbell Back Squat',
+        description: 'Foundational lower-body compound lift.',
+        muscleGroup: 'quadriceps',
+        equipment: 'barbell',
+        exerciseType: 'compound',
+      ),
+      Exercise(
+        id: '2',
+        slug: 'barbell-bicep-curl',
+        name: 'Barbell Bicep Curl',
+        description: 'Classic elbow-flexion isolation.',
+        muscleGroup: 'biceps',
+        equipment: 'barbell',
+        exerciseType: 'isolation',
+      ),
+    ];
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          authRepositoryProvider
+              .overrideWithValue(_FakeAuthRepository(_sampleUser)),
+          exercisesProvider.overrideWith((ref) async => sampleExercises),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.catalogTitle), findsOneWidget);
+    expect(find.text('Barbell Back Squat'), findsOneWidget);
+    expect(find.text('Barbell Bicep Curl'), findsOneWidget);
+
+    // Open Filters dropdown, select Compound + Quadriceps, verify intersection, then Clear filters
+    await tester.tap(find.byKey(const Key('filters_menu_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('filter_section_type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('filter_option_type_compound')));
+    await tester.pumpAndSettle();
+    expect(find.text('Barbell Back Squat'), findsOneWidget);
+    expect(find.text('Barbell Bicep Curl'), findsNothing);
+
+    await tester.tap(find.byKey(const Key('clear_filters_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Barbell Bicep Curl'), findsOneWidget);
+
+    // Close filter menu and open Exercise Detail
+    await tester.tap(find.byKey(const Key('filters_menu_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('exercise_card_barbell-back-squat')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.overviewLabel), findsOneWidget);
+    expect(find.text('Foundational lower-body compound lift.'), findsOneWidget);
+    expect(find.byKey(const Key('back_to_catalog_button')), findsOneWidget);
+    // Mobile (<500px) keeps bottom nav fixed and omits Profile from top bar
+    expect(find.byKey(const Key('mobile_bottom_nav')), findsOneWidget);
+    expect(find.byKey(const Key('navbar_profile_button')), findsNothing);
+    expect(find.byKey(const Key('sign_out_button')), findsOneWidget);
+  });
+
+  test('filterPanelWidth enforces 340px minimum and 50% maximum when >= 2x min', () {
+    expect(filterPanelWidth(360, 328), 328);
+    expect(filterPanelWidth(640, 576), 340);
+    expect(filterPanelWidth(680, 616), 340);
+    expect(filterPanelWidth(1280, 1216), 640);
+  });
+
+  testWidgets('responsive nav switches cleanly between desktop (>768) and tablet (500-768)', (
+    tester,
+  ) async {
+    final storage = _MemoryTokenStorage();
+    await storage.write(
+      const StoredSessionTokens(
+        accessToken: 'access-123',
+        refreshToken: 'refresh-456',
+      ),
+    );
+
+    // Desktop (>768)
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          authRepositoryProvider
+              .overrideWithValue(_FakeAuthRepository(_sampleUser)),
+          exercisesProvider.overrideWith((ref) async => const []),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('desktop_nav_links')), findsOneWidget);
+    expect(find.byKey(const Key('navbar_profile_button')), findsOneWidget);
+    expect(find.byKey(const Key('tablet_menu_button')), findsNothing);
+    expect(find.byKey(const Key('mobile_bottom_nav')), findsNothing);
+
+    // Tablet (500-768)
+    tester.view.physicalSize = const Size(640, 900);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('desktop_nav_links')), findsNothing);
+    expect(find.byKey(const Key('tablet_menu_button')), findsOneWidget);
+    expect(find.byKey(const Key('navbar_profile_button')), findsOneWidget);
+    expect(find.byKey(const Key('mobile_bottom_nav')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('tablet_menu_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('tablet_dropdown_menu')), findsOneWidget);
   });
 }

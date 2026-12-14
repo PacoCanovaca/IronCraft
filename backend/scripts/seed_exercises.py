@@ -31,6 +31,7 @@ async def seed_exercises(session: AsyncSession) -> tuple[int, int]:
                     slug=item["slug"],
                     name=item["name"],
                     description=item.get("description"),
+                    animation_url=item.get("animation_url"),
                     muscle_group=muscle_group,
                     equipment=equipment,
                     exercise_type=exercise_type,
@@ -40,6 +41,7 @@ async def seed_exercises(session: AsyncSession) -> tuple[int, int]:
         else:
             existing.name = item["name"]
             existing.description = item.get("description")
+            existing.animation_url = item.get("animation_url")
             existing.muscle_group = muscle_group
             existing.equipment = equipment
             existing.exercise_type = exercise_type

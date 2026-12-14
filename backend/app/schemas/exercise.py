@@ -13,6 +13,7 @@ class ExerciseResponse(BaseModel):
     slug: str
     name: str
     description: str | None
+    animation_url: str | None
     muscle_group: MuscleGroup
     equipment: EquipmentType
     exercise_type: ExerciseType
