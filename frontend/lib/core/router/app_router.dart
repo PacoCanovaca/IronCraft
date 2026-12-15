@@ -10,6 +10,10 @@ import 'package:ironcraft/features/auth/reset_password_screen.dart';
 import 'package:ironcraft/features/exercises/exercise_catalog_screen.dart';
 import 'package:ironcraft/features/exercises/exercise_detail_screen.dart';
 import 'package:ironcraft/features/exercises/exercise_models.dart';
+import 'package:ironcraft/features/routines/create_routine_screen.dart';
+import 'package:ironcraft/features/routines/routine_detail_screen.dart';
+import 'package:ironcraft/features/routines/routine_models.dart';
+import 'package:ironcraft/features/routines/routines_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -90,6 +94,26 @@ final routerProvider = Provider<GoRouter>((ref) {
           slug: state.pathParameters['slug']!,
           initialExercise: state.extra is Exercise
               ? state.extra as Exercise
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: '/routines',
+        name: 'routines',
+        builder: (context, state) => const RoutinesScreen(),
+      ),
+      GoRoute(
+        path: '/routines/new',
+        name: 'routine-create',
+        builder: (context, state) => const CreateRoutineScreen(),
+      ),
+      GoRoute(
+        path: '/routines/:id',
+        name: 'routine-detail',
+        builder: (context, state) => RoutineDetailScreen(
+          routineId: state.pathParameters['id']!,
+          initialRoutine: state.extra is RoutineModel
+              ? state.extra as RoutineModel
               : null,
         ),
       ),

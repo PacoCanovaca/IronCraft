@@ -14,6 +14,9 @@ import 'package:ironcraft/features/exercises/exercise_catalog_screen.dart';
 import 'package:ironcraft/features/exercises/exercise_models.dart';
 import 'package:ironcraft/features/exercises/exercise_provider.dart';
 import 'package:ironcraft/features/health/health_provider.dart';
+import 'package:ironcraft/features/routines/routine_models.dart';
+import 'package:ironcraft/features/routines/routine_provider.dart';
+import 'package:ironcraft/features/routines/routine_repository.dart';
 import 'package:ironcraft/main.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -479,4 +482,200 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('tablet_dropdown_menu')), findsOneWidget);
   });
+
+  testWidgets('routines screen shows cards, delete dialog, and expandable detail editor', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    final storage = _MemoryTokenStorage();
+    await storage.write(
+      const StoredSessionTokens(
+        accessToken: 'access-123',
+        refreshToken: 'refresh-456',
+      ),
+    );
+
+    const sampleRoutine = RoutineModel(
+      id: 'routine-1',
+      userId: 'user-1',
+      name: 'Upper Power & Conditioning',
+      description: 'Heavy push/pull + EMOM',
+      blocks: [
+        WorkoutBlockModel(
+          id: 'block-1',
+          orderIndex: 0,
+          name: 'Primary Strength',
+          groupingType: 'straight_set',
+          timingProtocol: 'fixed_rest',
+          timingConfig: {'rest_seconds': 90},
+          exercises: [
+            BlockExerciseModel(
+              id: 'bex-1',
+              exerciseId: 'ex-1',
+              orderIndex: 0,
+              sets: 3,
+              reps: 8,
+              weightKg: 80,
+              exercise: RoutineExerciseSummary(
+                id: 'ex-1',
+                slug: 'barbell-bench-press',
+                name: 'Barbell Bench Press',
+                muscleGroup: 'chest',
+                equipment: 'barbell',
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final fakeRoutineRepo = _FakeRoutineRepository(sampleRoutine);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          authRepositoryProvider
+              .overrideWithValue(_FakeAuthRepository(_sampleUser)),
+          exercisesProvider.overrideWith((ref) async => const [
+                Exercise(
+                  id: 'ex-2',
+                  slug: 'pull-up',
+                  name: 'Pull-Up',
+                  muscleGroup: 'back',
+                  equipment: 'pull_up_bar',
+                  exerciseType: 'compound',
+                ),
+              ]),
+          routineRepositoryProvider.overrideWithValue(fakeRoutineRepo),
+          routinesProvider.overrideWith((ref) async => [sampleRoutine]),
+          routineDetailProvider.overrideWith(
+            (ref, id) async => fakeRoutineRepo.current,
+          ),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Navigate to Routines via NavBar
+    await tester.tap(find.byKey(const Key('nav_item_routines')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Upper Power & Conditioning'), findsOneWidget);
+    expect(find.text('STRAIGHT SET'), findsOneWidget);
+    expect(find.text('FIXED REST'), findsOneWidget);
+
+    // Open delete confirmation dialog and cancel
+    await tester.tap(find.byKey(const Key('delete_routine_routine-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('delete_routine_dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('cancel_delete_routine_button')));
+    await tester.pumpAndSettle();
+
+    // Open Routine Detail
+    await tester.tap(find.byKey(const Key('routine_card_routine-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Primary Strength'), findsOneWidget);
+
+    // Expand exercise and add a set
+    await tester.tap(find.byKey(const Key('block_exercise_header_0_0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('reps_input_0_0')), findsOneWidget);
+    expect(find.byKey(const Key('weight_input_0_0')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('add_set_0_0')));
+    await tester.pumpAndSettle();
+    expect(fakeRoutineRepo.current.blocks.first.exercises.first.sets, 4);
+    // Accordion must stay OPEN after adding a set!
+    expect(find.byKey(const Key('reps_input_0_0')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('remove_set_0_0')));
+    await tester.pumpAndSettle();
+    expect(fakeRoutineRepo.current.blocks.first.exercises.first.sets, 3);
+    // Accordion must stay OPEN after removing a set!
+    expect(find.byKey(const Key('reps_input_0_0')), findsOneWidget);
+
+    // Add a new block via modal
+    await tester.tap(find.byKey(const Key('add_block_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('add_block_dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('block_grouping_circuit')));
+    await tester.tap(find.byKey(const Key('block_protocol_tabata')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_add_block_button')));
+    await tester.pumpAndSettle();
+    expect(fakeRoutineRepo.current.blocks.length, 2);
+
+    // Open Add Exercise modal
+    await tester.tap(find.byKey(const Key('add_exercise_block_0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('add_exercise_dialog')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('pick_exercise_pull-up')));
+    await tester.pumpAndSettle();
+    expect(fakeRoutineRepo.current.blocks.first.exercises.length, 2);
+
+    // Navigate back to Routines and open Create Routine
+    await tester.tap(find.byKey(const Key('back_to_routines_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('new_routine_button')));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.createRoutineTitle), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('create_routine_name_field')),
+      'Push Day Hypertrophy',
+    );
+    await tester.tap(find.byKey(const Key('add_block_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_add_block_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('create_routine_submit_button')));
+    await tester.pumpAndSettle();
+    expect(fakeRoutineRepo.createdCount, 1);
+  });
+}
+
+class _FakeRoutineRepository implements RoutineRepository {
+  _FakeRoutineRepository(this.current);
+
+  RoutineModel current;
+  int createdCount = 0;
+
+  @override
+  Future<List<RoutineModel>> listRoutines() async => [current];
+
+  @override
+  Future<RoutineModel> getRoutine(String id) async => current;
+
+  @override
+  Future<RoutineModel> createRoutine({
+    required String name,
+    String? description,
+    required List<WorkoutBlockModel> blocks,
+  }) async {
+    createdCount++;
+    return RoutineModel(
+      id: 'created-$createdCount',
+      userId: 'user-1',
+      name: name,
+      description: description,
+      blocks: blocks,
+    );
+  }
+
+  @override
+  Future<RoutineModel> updateRoutineBlocks(
+    String id,
+    List<WorkoutBlockModel> blocks,
+  ) async {
+    current = current.copyWith(blocks: blocks);
+    return current;
+  }
+
+  @override
+  Future<void> deleteRoutine(String id) async {}
 }

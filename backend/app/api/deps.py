@@ -14,6 +14,7 @@ from app.models.user import User, UserRole
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 from app.services.exercise_service import ExerciseService
+from app.services.routine_service import RoutineService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -24,6 +25,10 @@ def get_auth_service(db: Annotated[AsyncSession, Depends(get_db)]) -> AuthServic
 
 def get_exercise_service(db: Annotated[AsyncSession, Depends(get_db)]) -> ExerciseService:
     return ExerciseService(db)
+
+
+def get_routine_service(db: Annotated[AsyncSession, Depends(get_db)]) -> RoutineService:
+    return RoutineService(db)
 
 
 async def get_current_user(

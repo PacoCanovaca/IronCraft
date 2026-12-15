@@ -112,4 +112,65 @@ abstract final class AppStrings {
   static const String exerciseNotFoundTitle = 'Exercise not found';
   static const String exerciseNotFoundBody =
       'The requested movement could not be located in the global library.';
+
+  // Routines
+  static const String routinesTitle = 'My Routines';
+  static const String routinesSubtitle =
+      'Manage your structured workouts, blocks, and training protocols.';
+  static const String routinesCountSuffix = 'ROUTINES';
+  static const String routinesLoadError = 'Could not load routines';
+  static const String noRoutinesYet = 'No routines yet';
+  static const String noRoutinesHint =
+      'Your saved training routines will appear here.';
+  static const String deleteRoutineTooltip = 'Delete routine';
+  static const String deleteRoutineDialogTitle = 'Delete routine?';
+  static const String deleteRoutineDialogBody =
+      'This will permanently remove the routine and all of its workout blocks.';
+  static const String cancelButton = 'Cancel';
+  static const String deleteButton = 'Delete';
+  static const String blocksLabel = 'BLOCKS';
+  static const String exercisesLabel = 'EXERCISES';
+
+  // Routine Detail
+  static const String backToRoutines = 'Back to routines';
+  static const String setColumnLabel = 'SET';
+  static const String repsColumnLabel = 'REPS';
+  static const String weightColumnLabel = 'WEIGHT (KG)';
+  static const String addSetButton = 'Add set';
+  static const String saveChangesButton = 'Save';
+  static const String savedFeedback = 'Saved';
+  static const String removeExerciseTooltip = 'Remove exercise';
+  static const String addExerciseButton = 'Add exercise';
+  static const String addExerciseDialogTitle = 'Add exercise to block';
+  static const String emptyBlockHint = 'No exercises in this block yet.';
+  static const String routineNotFoundTitle = 'Routine not found';
+  static const String addBlockButton = 'Add block';
+  static const String addBlockDialogTitle = 'Add workout block';
+  static const String blockNameLabel = 'Block name (optional)';
+  static const String blockNameHint = 'e.g. Primary Strength';
+  static const String groupingTypeLabel = 'Grouping type';
+  static const String timingProtocolLabel = 'Timing protocol';
+  static const String restSecondsLabel = 'Rest (sec)';
+  static const String intervalSecondsLabel = 'Interval (sec)';
+  static const String totalMinutesLabel = 'Total (min)';
+  static const String durationSecondsLabel = 'Duration (sec)';
+  static const String workSecondsLabel = 'Work (sec)';
+  static const String roundsLabel = 'Rounds';
+  static const String timeCapSecondsLabel = 'Time cap (sec)';
+  static const String removeBlockTooltip = 'Remove block';
+
+  // Create Routine
+  static const String newRoutineButton = 'New routine';
+  static const String createRoutineTitle = 'Create Routine';
+  static const String createRoutineSubtitle =
+      'Name your workout, configure blocks, and add exercises.';
+  static const String routineNameLabel = 'Routine name';
+  static const String routineNameHint = 'e.g. Push Day Hypertrophy';
+  static const String routineNameRequired = 'Routine name is required';
+  static const String routineDescriptionLabel = 'Description (optional)';
+  static const String routineDescriptionHint =
+      'Brief focus or notes for this training session';
+  static const String createRoutineButton = 'Create routine';
+  static const String noBlocksYetHint =
+      'Add your first workout block to start building this routine.';
 }

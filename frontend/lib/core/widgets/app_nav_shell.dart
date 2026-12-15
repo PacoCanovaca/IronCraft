@@ -35,8 +35,10 @@ class _AppNavShellState extends ConsumerState<AppNavShell>
     }
     if (section == NavSection.exercises) {
       context.go('/');
+    } else if (section == NavSection.routines) {
+      context.go('/routines');
     }
-    // Home, Routines, and Profile pages are intentionally not wired yet.
+    // Home and Profile pages are intentionally not wired yet.
   }
 
   @override
