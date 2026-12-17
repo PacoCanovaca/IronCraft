@@ -17,6 +17,13 @@ int routinesCrossAxisCount(double width) {
 class RoutinesScreen extends ConsumerWidget {
   const RoutinesScreen({super.key});
 
+  void _startRoutine(
+    BuildContext context,
+    RoutineModel routine,
+  ) {
+    context.go('/sessions/active/${routine.id}', extra: routine);
+  }
+
   Future<void> _confirmAndDelete(
     BuildContext context,
     WidgetRef ref,
@@ -311,6 +318,10 @@ class RoutinesScreen extends ConsumerWidget {
                                       '/routines/${routine.id}',
                                       extra: routine,
                                     ),
+                                    onStart: () => _startRoutine(
+                                      context,
+                                      routine,
+                                    ),
                                     onDelete: () => _confirmAndDelete(
                                       context,
                                       ref,
@@ -340,12 +351,14 @@ class _RoutineCard extends StatefulWidget {
     required this.routine,
     required this.tokens,
     required this.onTap,
+    required this.onStart,
     required this.onDelete,
   });
 
   final RoutineModel routine;
   final AppThemeTokens tokens;
   final VoidCallback onTap;
+  final VoidCallback onStart;
   final VoidCallback onDelete;
 
   @override
@@ -493,19 +506,36 @@ class _RoutineCardState extends State<_RoutineCard> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${routine.blocks.length} ${AppStrings.blocksLabel} · ${routine.totalExercises} ${AppStrings.exercisesLabel}',
-                        style: AppTypography.mono.copyWith(
-                          fontSize: 11,
-                          color: AppColors.textSecondary,
+                      Expanded(
+                        child: Text(
+                          '${routine.blocks.length} ${AppStrings.blocksLabel} · ${routine.totalExercises} ${AppStrings.exercisesLabel}',
+                          style: AppTypography.mono.copyWith(
+                            fontSize: 11,
+                            color: AppColors.textSecondary,
+                          ),
                         ),
                       ),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        size: 16,
-                        color: _hovered
-                            ? AppColors.brand
-                            : AppColors.textSecondary,
+                      const SizedBox(width: 8),
+                      Semantics(
+                        identifier: 'start-routine-${routine.id}',
+                        button: true,
+                        child: ElevatedButton.icon(
+                          key: Key('start_routine_${routine.id}'),
+                          onPressed: widget.onStart,
+                          icon: const Icon(Icons.play_arrow_rounded, size: 16),
+                          label: const Text(AppStrings.startShortButton),
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(0, 34),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            textStyle: AppTypography.label.copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),

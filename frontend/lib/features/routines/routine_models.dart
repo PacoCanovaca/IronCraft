@@ -39,6 +39,46 @@ class RoutineExerciseSummary {
   }
 }
 
+class SetDetailModel {
+  const SetDetailModel({this.reps, this.weightKg});
+
+  final int? reps;
+  final double? weightKg;
+
+  SetDetailModel copyWith({
+    int? reps,
+    bool clearReps = false,
+    double? weightKg,
+    bool clearWeight = false,
+  }) {
+    return SetDetailModel(
+      reps: clearReps ? null : (reps ?? this.reps),
+      weightKg: clearWeight ? null : (weightKg ?? this.weightKg),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'reps': reps,
+      'weight_kg': weightKg,
+    };
+  }
+
+  factory SetDetailModel.fromJson(Map<String, dynamic> json) {
+    final rawWeight = json['weight_kg'];
+    double? parsedWeight;
+    if (rawWeight is num) {
+      parsedWeight = rawWeight.toDouble();
+    } else if (rawWeight is String) {
+      parsedWeight = double.tryParse(rawWeight);
+    }
+    return SetDetailModel(
+      reps: (json['reps'] as num?)?.toInt(),
+      weightKg: parsedWeight,
+    );
+  }
+}
+
 class BlockExerciseModel {
   const BlockExerciseModel({
     required this.id,
@@ -47,6 +87,7 @@ class BlockExerciseModel {
     required this.sets,
     this.reps,
     this.weightKg,
+    this.setDetails = const [],
     this.notes,
     this.exercise,
   });
@@ -57,8 +98,18 @@ class BlockExerciseModel {
   final int sets;
   final int? reps;
   final double? weightKg;
+  final List<SetDetailModel> setDetails;
   final String? notes;
   final RoutineExerciseSummary? exercise;
+
+  List<SetDetailModel> get resolvedSetDetails {
+    if (setDetails.isNotEmpty) return setDetails;
+    final count = sets < 1 ? 1 : sets;
+    return List.generate(
+      count,
+      (_) => SetDetailModel(reps: reps, weightKg: weightKg),
+    );
+  }
 
   BlockExerciseModel copyWith({
     int? orderIndex,
@@ -67,38 +118,72 @@ class BlockExerciseModel {
     bool clearReps = false,
     double? weightKg,
     bool clearWeight = false,
+    List<SetDetailModel>? setDetails,
     String? notes,
   }) {
+    final nextDetails = setDetails ?? this.setDetails;
+    final nextSets =
+        setDetails != null ? nextDetails.length : (sets ?? this.sets);
+    final nextReps = setDetails != null && nextDetails.isNotEmpty
+        ? nextDetails.first.reps
+        : (clearReps ? null : (reps ?? this.reps));
+    final nextWeight = setDetails != null && nextDetails.isNotEmpty
+        ? nextDetails.first.weightKg
+        : (clearWeight ? null : (weightKg ?? this.weightKg));
     return BlockExerciseModel(
       id: id,
       exerciseId: exerciseId,
       orderIndex: orderIndex ?? this.orderIndex,
-      sets: sets ?? this.sets,
-      reps: clearReps ? null : (reps ?? this.reps),
-      weightKg: clearWeight ? null : (weightKg ?? this.weightKg),
+      sets: nextSets,
+      reps: nextReps,
+      weightKg: nextWeight,
+      setDetails: nextDetails,
       notes: notes ?? this.notes,
       exercise: exercise,
     );
   }
 
   Map<String, dynamic> toInputJson(int index) {
+    final details = resolvedSetDetails;
     return {
       'exercise_id': exerciseId,
       'order_index': index,
-      'sets': sets,
-      'reps': reps,
-      'weight_kg': weightKg,
+      'sets': details.length,
+      'reps': details.first.reps,
+      'weight_kg': details.first.weightKg,
+      'set_details': [for (final s in details) s.toJson()],
       'notes': notes,
     };
   }
 
+  static String _fmtWeight(double value) =>
+      value % 1 == 0 ? value.toStringAsFixed(0) : value.toStringAsFixed(1);
+
   String get compactMetrics {
-    final repsPart = reps != null ? '$sets × $reps' : '$sets sets';
-    if (weightKg == null || weightKg == 0) return repsPart;
-    final w = weightKg! % 1 == 0
-        ? weightKg!.toStringAsFixed(0)
-        : weightKg!.toStringAsFixed(1);
-    return '$repsPart · $w kg';
+    final details = resolvedSetDetails;
+    final count = details.length;
+
+    final repsValues = details.map((s) => s.reps).whereType<int>().toList();
+    String repsPart;
+    if (repsValues.isEmpty) {
+      repsPart = '$count sets';
+    } else {
+      final minR = repsValues.reduce((a, b) => a < b ? a : b);
+      final maxR = repsValues.reduce((a, b) => a > b ? a : b);
+      repsPart = minR == maxR ? '$count × $minR' : '$count × $minR-$maxR';
+    }
+
+    final weightValues =
+        details.map((s) => s.weightKg).whereType<double>().toList();
+    if (weightValues.isEmpty || weightValues.every((w) => w <= 0)) {
+      return repsPart;
+    }
+    final minW = weightValues.reduce((a, b) => a < b ? a : b);
+    final maxW = weightValues.reduce((a, b) => a > b ? a : b);
+    final weightPart = minW == maxW
+        ? '${_fmtWeight(minW)} kg'
+        : '${_fmtWeight(minW)}-${_fmtWeight(maxW)} kg';
+    return '$repsPart · $weightPart';
   }
 
   factory BlockExerciseModel.fromJson(Map<String, dynamic> json) {
@@ -110,13 +195,29 @@ class BlockExerciseModel {
       parsedWeight = double.tryParse(rawWeight);
     }
 
+    final parsedSets = (json['sets'] as int?) ?? 1;
+    final parsedReps = json['reps'] as int?;
+    final rawDetails = json['set_details'];
+    final List<SetDetailModel> parsedDetails;
+    if (rawDetails is List && rawDetails.isNotEmpty) {
+      parsedDetails = rawDetails
+          .map((e) => SetDetailModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } else {
+      parsedDetails = List.generate(
+        parsedSets < 1 ? 1 : parsedSets,
+        (_) => SetDetailModel(reps: parsedReps, weightKg: parsedWeight),
+      );
+    }
+
     return BlockExerciseModel(
       id: json['id'] as String,
       exerciseId: json['exercise_id'] as String,
       orderIndex: (json['order_index'] as int?) ?? 0,
-      sets: (json['sets'] as int?) ?? 1,
-      reps: json['reps'] as int?,
-      weightKg: parsedWeight,
+      sets: parsedDetails.length,
+      reps: parsedReps ?? parsedDetails.first.reps,
+      weightKg: parsedWeight ?? parsedDetails.first.weightKg,
+      setDetails: parsedDetails,
       notes: json['notes'] as String?,
       exercise: json['exercise'] is Map<String, dynamic>
           ? RoutineExerciseSummary.fromJson(
@@ -175,14 +276,21 @@ class WorkoutBlockModel {
     }
   }
 
-  WorkoutBlockModel copyWith({List<BlockExerciseModel>? exercises}) {
+  WorkoutBlockModel copyWith({
+    String? name,
+    bool clearName = false,
+    String? groupingType,
+    String? timingProtocol,
+    Map<String, dynamic>? timingConfig,
+    List<BlockExerciseModel>? exercises,
+  }) {
     return WorkoutBlockModel(
       id: id,
       orderIndex: orderIndex,
-      name: name,
-      groupingType: groupingType,
-      timingProtocol: timingProtocol,
-      timingConfig: timingConfig,
+      name: clearName ? null : (name ?? this.name),
+      groupingType: groupingType ?? this.groupingType,
+      timingProtocol: timingProtocol ?? this.timingProtocol,
+      timingConfig: timingConfig ?? this.timingConfig,
       exercises: exercises ?? this.exercises,
     );
   }
@@ -248,12 +356,17 @@ class RoutineModel {
     return result;
   }
 
-  RoutineModel copyWith({List<WorkoutBlockModel>? blocks}) {
+  RoutineModel copyWith({
+    String? name,
+    String? description,
+    bool clearDescription = false,
+    List<WorkoutBlockModel>? blocks,
+  }) {
     return RoutineModel(
       id: id,
       userId: userId,
-      name: name,
-      description: description,
+      name: name ?? this.name,
+      description: clearDescription ? null : (description ?? this.description),
       blocks: blocks ?? this.blocks,
     );
   }

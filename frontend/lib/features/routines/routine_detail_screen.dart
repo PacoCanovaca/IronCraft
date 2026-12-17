@@ -31,6 +31,10 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
   bool _saving = false;
   String? _errorBanner;
 
+  void _startWorkout(RoutineModel routine) {
+    context.go('/sessions/active/${routine.id}', extra: routine);
+  }
+
   void _toggleExpanded(String key) {
     setState(() {
       if (!_expandedKeys.remove(key)) {
@@ -102,6 +106,74 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
     _expandedKeys.removeWhere((k) => k.startsWith('$blockIndex:'));
     final blocks = List<WorkoutBlockModel>.from(routine.blocks)
       ..removeAt(blockIndex);
+    await _persistBlocks(blocks);
+  }
+
+  Future<void> _openEditRoutineModal() async {
+    final current = _workingRoutine;
+    if (current == null) return;
+    final tokens =
+        Theme.of(context).extension<AppThemeTokens>() ?? AppThemeTokens.dark;
+    final result = await showDialog<({String name, String? description})>(
+      context: context,
+      builder: (context) => EditRoutineDialog(
+        tokens: tokens,
+        initialName: current.name,
+        initialDescription: current.description,
+      ),
+    );
+    if (result == null || _workingRoutine == null) return;
+
+    setState(() {
+      _saving = true;
+      _errorBanner = null;
+      _workingRoutine = _workingRoutine!.copyWith(
+        name: result.name,
+        description: result.description,
+        clearDescription: result.description == null,
+      );
+    });
+
+    try {
+      final saved = await ref
+          .read(routineRepositoryProvider)
+          .updateRoutineDetails(
+            current.id,
+            name: result.name,
+            description: result.description,
+          );
+      if (!mounted) return;
+      setState(() {
+        _workingRoutine = saved;
+        _saving = false;
+      });
+      ref.invalidate(routinesProvider);
+      ref.invalidate(routineDetailProvider(widget.routineId));
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _errorBanner = err.toString();
+      });
+    }
+  }
+
+  Future<void> _openEditBlockModal(int blockIndex) async {
+    final current = _workingRoutine;
+    if (current == null) return;
+    final tokens =
+        Theme.of(context).extension<AppThemeTokens>() ?? AppThemeTokens.dark;
+    final updatedBlock = await showDialog<WorkoutBlockModel>(
+      context: context,
+      builder: (context) => AddBlockDialog(
+        tokens: tokens,
+        initialBlock: current.blocks[blockIndex],
+      ),
+    );
+    if (updatedBlock == null || _workingRoutine == null) return;
+
+    final blocks = List<WorkoutBlockModel>.from(_workingRoutine!.blocks);
+    blocks[blockIndex] = updatedBlock;
     await _persistBlocks(blocks);
   }
 
@@ -235,26 +307,82 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
                       ),
                     ),
                   ),
-                  if (_saving)
-                    const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.brand,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_saving) ...[
+                        const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.brand,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                      ],
+                      Semantics(
+                        identifier: 'start-workout-detail-button',
+                        child: ElevatedButton.icon(
+                          key: const Key('start_workout_detail_button'),
+                          onPressed: _saving ? null : () => _startWorkout(routine),
+                          icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                          label: const Text(AppStrings.startWorkoutButton),
+                          style: ElevatedButton.styleFrom(
+                            minimumSize: const Size(0, 40),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 8,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Semantics(
-                header: true,
-                child: Text(
-                  routine.name,
-                  style: isCompact
-                      ? theme.textTheme.headlineMedium
-                      : theme.textTheme.displaySmall,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Flexible(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        routine.name,
+                        style: isCompact
+                            ? theme.textTheme.headlineMedium
+                            : theme.textTheme.displaySmall,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Tooltip(
+                    message: AppStrings.editRoutineTooltip,
+                    child: Semantics(
+                      identifier: 'edit-routine-button',
+                      label: AppStrings.editRoutineTooltip,
+                      button: true,
+                      child: IconButton(
+                        key: const Key('edit_routine_button'),
+                        onPressed: _saving ? null : _openEditRoutineModal,
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 20,
+                          color: AppColors.textSecondary,
+                        ),
+                        hoverColor: AppColors.brand.withValues(alpha: 0.12),
+                        style: IconButton.styleFrom(
+                          backgroundColor: tokens.card,
+                          side: BorderSide(color: tokens.border),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               if (routine.description != null &&
                   routine.description!.trim().isNotEmpty) ...[
@@ -294,6 +422,7 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
                       _updateExercise(bIdx, exIdx, updated),
                   onRemoveExercise: (exIdx) => _removeExercise(bIdx, exIdx),
                   onAddExercise: () => _openAddExerciseModal(bIdx),
+                  onEditBlock: () => _openEditBlockModal(bIdx),
                   onRemoveBlock: () => _removeBlock(bIdx),
                 ),
                 const SizedBox(height: AppSpacing.md),

@@ -5,7 +5,7 @@ import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum NavSection { home, exercises, routines, profile }
+enum NavSection { home, exercises, routines, sessions, profile }
 
 class AppNavShell extends ConsumerStatefulWidget {
   const AppNavShell({
@@ -37,6 +37,8 @@ class _AppNavShellState extends ConsumerState<AppNavShell>
       context.go('/');
     } else if (section == NavSection.routines) {
       context.go('/routines');
+    } else if (section == NavSection.sessions) {
+      context.go('/sessions');
     }
     // Home and Profile pages are intentionally not wired yet.
   }
@@ -286,6 +288,13 @@ class _TopNavBar extends StatelessWidget {
                             active: activeSection == NavSection.routines,
                             onTap: () => onSectionTap(NavSection.routines),
                           ),
+                          const SizedBox(width: 8),
+                          _DesktopNavItem(
+                            itemKey: const Key('nav_item_sessions'),
+                            label: AppStrings.navSessions,
+                            active: activeSection == NavSection.sessions,
+                            onTap: () => onSectionTap(NavSection.sessions),
+                          ),
                         ],
                       ),
                     if (isTablet)
@@ -474,6 +483,14 @@ class _TabletDropdownMenu extends StatelessWidget {
                           active: activeSection == NavSection.routines,
                           onTap: () => onSelect(NavSection.routines),
                         ),
+                        const SizedBox(height: 4),
+                        _TabletMenuOption(
+                          optionKey: const Key('tablet_nav_sessions'),
+                          icon: Icons.history_rounded,
+                          label: AppStrings.navSessions,
+                          active: activeSection == NavSection.sessions,
+                          onTap: () => onSelect(NavSection.sessions),
+                        ),
                       ],
                     ),
                   ),
@@ -596,6 +613,13 @@ class _MobileBottomNavBar extends StatelessWidget {
                 label: AppStrings.navRoutines,
                 active: activeSection == NavSection.routines,
                 onTap: () => onSelect(NavSection.routines),
+              ),
+              _MobileBottomNavItem(
+                itemKey: const Key('mobile_nav_sessions'),
+                icon: Icons.history_rounded,
+                label: AppStrings.navSessions,
+                active: activeSection == NavSection.sessions,
+                onTap: () => onSelect(NavSection.sessions),
               ),
               _MobileBottomNavItem(
                 itemKey: const Key('mobile_nav_profile'),

@@ -17,6 +17,9 @@ import 'package:ironcraft/features/health/health_provider.dart';
 import 'package:ironcraft/features/routines/routine_models.dart';
 import 'package:ironcraft/features/routines/routine_provider.dart';
 import 'package:ironcraft/features/routines/routine_repository.dart';
+import 'package:ironcraft/features/sessions/workout_session_models.dart';
+import 'package:ironcraft/features/sessions/workout_session_provider.dart';
+import 'package:ironcraft/features/sessions/workout_session_repository.dart';
 import 'package:ironcraft/main.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -581,11 +584,61 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Primary Strength'), findsOneWidget);
 
-    // Expand exercise and add a set
+    // Edit routine name & description via pencil button
+    await tester.tap(find.byKey(const Key('edit_routine_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('edit_routine_dialog')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('edit_routine_name_field')),
+      'Upper Power Pro',
+    );
+    await tester.enterText(
+      find.byKey(const Key('edit_routine_description_field')),
+      'Updated description',
+    );
+    await tester.tap(find.byKey(const Key('confirm_edit_routine_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Upper Power Pro'), findsOneWidget);
+    expect(find.text('Updated description'), findsOneWidget);
+
+    // Edit block name & grouping via pencil button
+    await tester.tap(find.byKey(const Key('edit_block_0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('add_block_dialog')), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('add_block_name_field')),
+      'Main Bench Block',
+    );
+    await tester.tap(find.byKey(const Key('block_grouping_superset')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_add_block_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Main Bench Block'), findsOneWidget);
+    expect(fakeRoutineRepo.current.blocks.first.groupingType, 'superset');
+
+    // Expand exercise, verify independent per-set inputs & range summary
     await tester.tap(find.byKey(const Key('block_exercise_header_0_0')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('reps_input_0_0')), findsOneWidget);
     expect(find.byKey(const Key('weight_input_0_0')), findsOneWidget);
+    expect(find.byKey(const Key('reps_input_0_0_1')), findsOneWidget);
+    expect(find.byKey(const Key('weight_input_0_0_1')), findsOneWidget);
+
+    await tester.enterText(find.byKey(const Key('reps_input_0_0')), '12');
+    await tester.enterText(find.byKey(const Key('weight_input_0_0')), '24');
+    await tester.enterText(find.byKey(const Key('reps_input_0_0_1')), '15');
+    await tester.enterText(find.byKey(const Key('weight_input_0_0_1')), '28');
+    await tester.enterText(find.byKey(const Key('reps_input_0_0_2')), '14');
+    await tester.enterText(find.byKey(const Key('weight_input_0_0_2')), '26');
+    await tester.tap(find.byKey(const Key('save_exercise_0_0')));
+    await tester.pumpAndSettle();
+    final savedSetDetails =
+        fakeRoutineRepo.current.blocks.first.exercises.first.resolvedSetDetails;
+    expect(savedSetDetails[0].reps, 12);
+    expect(savedSetDetails[1].reps, 15);
+    expect(savedSetDetails[0].weightKg, 24);
+    expect(savedSetDetails[1].weightKg, 28);
+    expect(find.text('3 × 12-15 · 24-28 kg'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('add_set_0_0')));
     await tester.pumpAndSettle();
@@ -637,6 +690,204 @@ void main() {
     await tester.pumpAndSettle();
     expect(fakeRoutineRepo.createdCount, 1);
   });
+
+  testWidgets(
+      'active session defers save until finish, triggers rest for fixed_rest and tabata only, warns on uncompleted sets, trims routine, and shows history',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final storage = _MemoryTokenStorage();
+    await storage.write(
+      const StoredSessionTokens(
+        accessToken: 'access',
+        refreshToken: 'refresh',
+      ),
+    );
+
+    const benchSummary = RoutineExerciseSummary(
+      id: 'ex-1',
+      slug: 'barbell-bench-press',
+      name: 'Barbell Bench Press',
+      muscleGroup: 'chest',
+      equipment: 'barbell',
+    );
+    const pullupSummary = RoutineExerciseSummary(
+      id: 'ex-2',
+      slug: 'pull-up',
+      name: 'Pull-Up',
+      muscleGroup: 'back',
+      equipment: 'pull_up_bar',
+    );
+    const swingSummary = RoutineExerciseSummary(
+      id: 'ex-3',
+      slug: 'kettlebell-swing',
+      name: 'Kettlebell Swing',
+      muscleGroup: 'full_body',
+      equipment: 'kettlebell',
+    );
+    const sampleRoutine = RoutineModel(
+      id: 'routine-1',
+      userId: 'user-1',
+      name: 'Upper Power & Tabata',
+      blocks: [
+        WorkoutBlockModel(
+          id: 'block-rest',
+          orderIndex: 0,
+          name: 'Primary Strength',
+          groupingType: 'straight_set',
+          timingProtocol: 'fixed_rest',
+          timingConfig: {'rest_seconds': 90},
+          exercises: [
+            BlockExerciseModel(
+              id: 'be-1',
+              exerciseId: 'ex-1',
+              orderIndex: 0,
+              sets: 2,
+              reps: 8,
+              weightKg: 80,
+              exercise: benchSummary,
+            ),
+          ],
+        ),
+        WorkoutBlockModel(
+          id: 'block-emom',
+          orderIndex: 1,
+          name: 'EMOM Pull',
+          groupingType: 'superset',
+          timingProtocol: 'emom',
+          timingConfig: {'interval_seconds': 60, 'total_minutes': 10},
+          exercises: [
+            BlockExerciseModel(
+              id: 'be-2',
+              exerciseId: 'ex-2',
+              orderIndex: 0,
+              sets: 1,
+              reps: 10,
+              weightKg: null,
+              exercise: pullupSummary,
+            ),
+          ],
+        ),
+        WorkoutBlockModel(
+          id: 'block-tabata',
+          orderIndex: 2,
+          name: 'Tabata Finisher',
+          groupingType: 'circuit',
+          timingProtocol: 'tabata',
+          timingConfig: {'work_seconds': 20, 'rest_seconds': 10, 'rounds': 8},
+          exercises: [
+            BlockExerciseModel(
+              id: 'be-3',
+              exerciseId: 'ex-3',
+              orderIndex: 0,
+              sets: 1,
+              reps: 15,
+              weightKg: 16,
+              exercise: swingSummary,
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final fakeRoutineRepo = _FakeRoutineRepository(sampleRoutine);
+    final fakeSessionRepo = _FakeWorkoutSessionRepository();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          authRepositoryProvider
+              .overrideWithValue(_FakeAuthRepository(_sampleUser)),
+          exercisesProvider.overrideWith((ref) async => const []),
+          routineRepositoryProvider.overrideWithValue(fakeRoutineRepo),
+          routinesProvider.overrideWith((ref) async => [sampleRoutine]),
+          routineDetailProvider
+              .overrideWith((ref, id) async => fakeRoutineRepo.current),
+          workoutSessionRepositoryProvider.overrideWithValue(fakeSessionRepo),
+          workoutSessionsProvider
+              .overrideWith((ref) async => fakeSessionRepo.sessions),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Go to Routines and tap Start on routine card
+    await tester.tap(find.byKey(const Key('nav_item_routines')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('start_routine_routine-1')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('start_routine_routine-1')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    // Zero backend calls while starting/editing session!
+    expect(fakeSessionRepo.createCalls, 0);
+    expect(find.byKey(const Key('global_session_timer')), findsOneWidget);
+    expect(find.byKey(const Key('rest_timer_banner')), findsNothing);
+
+    // Completing EMOM set (orderIndex 1, set 1) locks inputs and does NOT start rest timer
+    await tester.ensureVisible(find.byKey(const Key('toggle_set_1_1')));
+    await tester.tap(find.byKey(const Key('toggle_set_1_1')));
+    await tester.pump();
+    expect(find.byKey(const Key('rest_timer_banner')), findsNothing);
+
+    // Completing Tabata set (orderIndex 2, set 1) DOES start 00:10 rest timer!
+    await tester.ensureVisible(find.byKey(const Key('toggle_set_2_1')));
+    await tester.tap(find.byKey(const Key('toggle_set_2_1')));
+    await tester.pump();
+    expect(find.byKey(const Key('rest_timer_banner')), findsOneWidget);
+    expect(find.text('00:10'), findsOneWidget);
+
+    // Edit Fixed Rest set 1 (orderIndex 0, set 1) to 10 reps, check it off -> starts 01:30 rest timer & leaves set 2 unchecked
+    await tester.ensureVisible(find.byKey(const Key('session_reps_0_1')));
+    await tester.pump();
+    await tester.enterText(find.byKey(const Key('session_reps_0_1')), '10');
+    await tester.ensureVisible(find.byKey(const Key('toggle_set_0_1')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('toggle_set_0_1')));
+    await tester.pump();
+    expect(find.text('01:30'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byKey(const Key('session_reps_0_1'))).enabled,
+      isFalse,
+    );
+    expect(fakeSessionRepo.createCalls, 0);
+
+    // Finish workout with 1 unchecked set -> shows uncompleted_sets_dialog warning!
+    await tester.ensureVisible(find.byKey(const Key('finish_workout_button')));
+    await tester.tap(find.byKey(const Key('finish_workout_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('uncompleted_sets_dialog')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('confirm_finish_workout_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sync_routine_dialog')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('update_routine_changes_button')));
+    await tester.pumpAndSettle();
+
+    // Persisted once at Finish with ONLY the 3 completed sets
+    expect(fakeSessionRepo.createCalls, 1);
+    expect(fakeSessionRepo.sessions.length, 1);
+    expect(fakeSessionRepo.sessions.first.logs.length, 3);
+
+    // Permanent routine trimmed Bench Press from 2 sets -> 1 set (10 reps)
+    final benchEx = fakeRoutineRepo.current.blocks.first.exercises.first;
+    expect(benchEx.sets, 1);
+    expect(benchEx.resolvedSetDetails.first.reps, 10);
+
+    // Lands on read-only Sessions history screen & expands card
+    expect(find.text(AppStrings.sessionsTitle), findsOneWidget);
+    expect(find.byKey(const Key('sessions_list')), findsOneWidget);
+    await tester.tap(find.byKey(Key('session_header_${fakeSessionRepo.sessions.first.id}')));
+    await tester.pumpAndSettle();
+    expect(find.text('10'), findsNWidgets(2));
+  });
 }
 
 class _FakeRoutineRepository implements RoutineRepository {
@@ -668,6 +919,20 @@ class _FakeRoutineRepository implements RoutineRepository {
   }
 
   @override
+  Future<RoutineModel> updateRoutineDetails(
+    String id, {
+    required String name,
+    String? description,
+  }) async {
+    current = current.copyWith(
+      name: name,
+      description: description,
+      clearDescription: description == null,
+    );
+    return current;
+  }
+
+  @override
   Future<RoutineModel> updateRoutineBlocks(
     String id,
     List<WorkoutBlockModel> blocks,
@@ -678,4 +943,94 @@ class _FakeRoutineRepository implements RoutineRepository {
 
   @override
   Future<void> deleteRoutine(String id) async {}
+}
+
+class _FakeWorkoutSessionRepository implements WorkoutSessionRepository {
+  final List<WorkoutSessionModel> sessions = [];
+  int createCalls = 0;
+
+  @override
+  Future<List<WorkoutSessionModel>> listSessions() async => sessions;
+
+  @override
+  Future<WorkoutSessionModel> createSession({
+    String? routineId,
+    String? name,
+    String? status,
+    DateTime? startedAt,
+    int? durationSeconds,
+    String? notes,
+    List<Map<String, dynamic>>? logs,
+  }) async {
+    createCalls++;
+    final id = 'sess-$createCalls';
+    final parsedLogs = [
+      for (var i = 0; i < (logs?.length ?? 0); i++)
+        SessionLogModel(
+          id: 'log-$i',
+          sessionId: id,
+          workoutBlockId: logs![i]['workout_block_id'] as String?,
+          exerciseId: logs[i]['exercise_id'] as String,
+          orderIndex: (logs[i]['order_index'] as int?) ?? 0,
+          setNumber: (logs[i]['set_number'] as int?) ?? 1,
+          repsCompleted: logs[i]['reps_completed'] as int?,
+          weightKg: (logs[i]['weight_kg'] as num?)?.toDouble(),
+          restSeconds: logs[i]['rest_seconds'] as int?,
+          completed: (logs[i]['completed'] as bool?) ?? true,
+        ),
+    ];
+    final created = WorkoutSessionModel(
+      id: id,
+      userId: 'user-1',
+      routineId: routineId,
+      name: name ?? 'Workout Session',
+      status: status ?? 'completed',
+      startedAt: startedAt ?? DateTime.now().toUtc(),
+      completedAt: DateTime.now().toUtc(),
+      durationSeconds: durationSeconds ?? 0,
+      notes: notes,
+      logs: parsedLogs,
+    );
+    sessions.insert(0, created);
+    return created;
+  }
+
+  @override
+  Future<WorkoutSessionModel> getSession(String sessionId) async =>
+      sessions.first;
+
+  @override
+  Future<WorkoutSessionModel> updateSession(
+    String sessionId, {
+    String? status,
+    int? durationSeconds,
+    String? notes,
+  }) async =>
+      sessions.first;
+
+  @override
+  Future<SessionLogModel> addLog(
+    String sessionId, {
+    String? workoutBlockId,
+    required String exerciseId,
+    required int orderIndex,
+    required int setNumber,
+    int? repsCompleted,
+    double? weightKg,
+    int? restSeconds,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<SessionLogModel> updateLog(
+    String sessionId,
+    String logId, {
+    int? repsCompleted,
+    double? weightKg,
+    bool? completed,
+  }) async =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteLog(String sessionId, String logId) async {}
 }

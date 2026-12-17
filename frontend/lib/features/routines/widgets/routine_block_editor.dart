@@ -17,6 +17,7 @@ class WorkoutBlockCard extends StatelessWidget {
     required this.onRemoveExercise,
     required this.onAddExercise,
     required this.onRemoveBlock,
+    this.onEditBlock,
     this.saving = false,
     this.showPerExerciseSave = true,
   });
@@ -31,6 +32,7 @@ class WorkoutBlockCard extends StatelessWidget {
   final void Function(int exerciseIndex) onRemoveExercise;
   final VoidCallback onAddExercise;
   final VoidCallback onRemoveBlock;
+  final VoidCallback? onEditBlock;
   final bool saving;
   final bool showPerExerciseSave;
 
@@ -61,9 +63,43 @@ class WorkoutBlockCard extends StatelessWidget {
                   spacing: 10,
                   runSpacing: 8,
                   children: [
-                    Text(
-                      blockTitle,
-                      style: AppTypography.title.copyWith(fontSize: 18),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            blockTitle,
+                            style: AppTypography.title.copyWith(fontSize: 18),
+                          ),
+                        ),
+                        if (onEditBlock != null) ...[
+                          const SizedBox(width: 4),
+                          Tooltip(
+                            message: AppStrings.editBlockTooltip,
+                            child: Semantics(
+                              identifier: 'edit-block-$blockIndex',
+                              label: AppStrings.editBlockTooltip,
+                              button: true,
+                              child: IconButton(
+                                key: Key('edit_block_$blockIndex'),
+                                onPressed: saving ? null : onEditBlock,
+                                icon: const Icon(
+                                  Icons.edit_outlined,
+                                  size: 17,
+                                  color: AppColors.textSecondary,
+                                ),
+                                hoverColor:
+                                    AppColors.brand.withValues(alpha: 0.12),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(
+                                  minWidth: 30,
+                                  minHeight: 30,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     Wrap(
                       spacing: 6,
@@ -214,9 +250,8 @@ class _ExpandableBlockExerciseTile extends StatefulWidget {
 
 class _ExpandableBlockExerciseTileState
     extends State<_ExpandableBlockExerciseTile> {
-  late int _sets;
-  late TextEditingController _repsController;
-  late TextEditingController _weightController;
+  final List<TextEditingController> _repsControllers = [];
+  final List<TextEditingController> _weightControllers = [];
 
   String _formatWeight(double? weight) {
     if (weight == null) return '';
@@ -225,65 +260,88 @@ class _ExpandableBlockExerciseTileState
         : weight.toStringAsFixed(1);
   }
 
+  void _syncControllers(List<SetDetailModel> details) {
+    for (final c in _repsControllers) {
+      c.dispose();
+    }
+    for (final c in _weightControllers) {
+      c.dispose();
+    }
+    _repsControllers.clear();
+    _weightControllers.clear();
+    for (final s in details) {
+      _repsControllers.add(
+        TextEditingController(text: s.reps?.toString() ?? ''),
+      );
+      _weightControllers.add(
+        TextEditingController(text: _formatWeight(s.weightKg)),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    _sets = widget.item.sets;
-    _repsController = TextEditingController(
-      text: widget.item.reps?.toString() ?? '',
-    );
-    _weightController = TextEditingController(
-      text: _formatWeight(widget.item.weightKg),
-    );
+    _syncControllers(widget.item.resolvedSetDetails);
   }
 
   @override
   void didUpdateWidget(covariant _ExpandableBlockExerciseTile oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.item.sets != widget.item.sets) {
-      _sets = widget.item.sets;
-    }
-    if (oldWidget.item.exerciseId != widget.item.exerciseId) {
-      _repsController.text = widget.item.reps?.toString() ?? '';
-      _weightController.text = _formatWeight(widget.item.weightKg);
+    final incoming = widget.item.resolvedSetDetails;
+    if (oldWidget.item.exerciseId != widget.item.exerciseId ||
+        incoming.length != _repsControllers.length) {
+      _syncControllers(incoming);
     }
   }
 
   @override
   void dispose() {
-    _repsController.dispose();
-    _weightController.dispose();
+    for (final c in _repsControllers) {
+      c.dispose();
+    }
+    for (final c in _weightControllers) {
+      c.dispose();
+    }
     super.dispose();
   }
 
-  BlockExerciseModel _buildUpdated(int nextSets) {
-    final parsedReps = int.tryParse(_repsController.text.trim());
-    final parsedWeight =
-        double.tryParse(_weightController.text.trim().replaceAll(',', '.'));
-    return widget.item.copyWith(
-      sets: nextSets,
-      reps: parsedReps,
-      clearReps: parsedReps == null,
-      weightKg: parsedWeight,
-      clearWeight: parsedWeight == null,
-    );
+  BlockExerciseModel _buildUpdated() {
+    final details = <SetDetailModel>[];
+    for (var i = 0; i < _repsControllers.length; i++) {
+      final parsedReps = int.tryParse(_repsControllers[i].text.trim());
+      final parsedWeight = double.tryParse(
+        _weightControllers[i].text.trim().replaceAll(',', '.'),
+      );
+      details.add(SetDetailModel(reps: parsedReps, weightKg: parsedWeight));
+    }
+    return widget.item.copyWith(setDetails: details);
   }
 
   void _addSet() {
-    final next = (_sets + 1).clamp(1, 50);
-    setState(() => _sets = next);
-    widget.onSave(_buildUpdated(next));
+    if (_repsControllers.length >= 50) return;
+    final lastReps = _repsControllers.isNotEmpty ? _repsControllers.last.text : '';
+    final lastWeight =
+        _weightControllers.isNotEmpty ? _weightControllers.last.text : '';
+    setState(() {
+      _repsControllers.add(TextEditingController(text: lastReps));
+      _weightControllers.add(TextEditingController(text: lastWeight));
+    });
+    widget.onSave(_buildUpdated());
   }
 
-  void _removeSet() {
-    if (_sets <= 1) return;
-    final next = _sets - 1;
-    setState(() => _sets = next);
-    widget.onSave(_buildUpdated(next));
+  void _removeSetAt(int index) {
+    if (_repsControllers.length <= 1) return;
+    final repsCtrl = _repsControllers.removeAt(index);
+    final weightCtrl = _weightControllers.removeAt(index);
+    repsCtrl.dispose();
+    weightCtrl.dispose();
+    setState(() {});
+    widget.onSave(_buildUpdated());
   }
 
   void _saveEdits() {
-    widget.onSave(_buildUpdated(_sets));
+    widget.onSave(_buildUpdated());
   }
 
   @override
@@ -437,7 +495,7 @@ class _ExpandableBlockExerciseTileState
                     ],
                   ),
                   const SizedBox(height: 8),
-                  for (var s = 1; s <= _sets; s++) ...[
+                  for (var i = 0; i < _repsControllers.length; i++) ...[
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
@@ -457,7 +515,7 @@ class _ExpandableBlockExerciseTileState
                               ),
                               alignment: Alignment.center,
                               child: Text(
-                                '$s',
+                                '${i + 1}',
                                 style: AppTypography.mono.copyWith(
                                   fontSize: 13,
                                   color: AppColors.brand,
@@ -468,12 +526,14 @@ class _ExpandableBlockExerciseTileState
                           const SizedBox(width: 8),
                           Expanded(
                             child: TextField(
-                              key: s == 1
+                              key: i == 0
                                   ? Key(
                                       'reps_input_${widget.blockIndex}_${widget.exerciseIndex}',
                                     )
-                                  : null,
-                              controller: _repsController,
+                                  : Key(
+                                      'reps_input_${widget.blockIndex}_${widget.exerciseIndex}_$i',
+                                    ),
+                              controller: _repsControllers[i],
                               keyboardType: TextInputType.number,
                               onChanged: widget.showSaveButton
                                   ? null
@@ -492,12 +552,14 @@ class _ExpandableBlockExerciseTileState
                           const SizedBox(width: 10),
                           Expanded(
                             child: TextField(
-                              key: s == 1
+                              key: i == 0
                                   ? Key(
                                       'weight_input_${widget.blockIndex}_${widget.exerciseIndex}',
                                     )
-                                  : null,
-                              controller: _weightController,
+                                  : Key(
+                                      'weight_input_${widget.blockIndex}_${widget.exerciseIndex}_$i',
+                                    ),
+                              controller: _weightControllers[i],
                               keyboardType:
                                   const TextInputType.numberWithOptions(
                                 decimal: true,
@@ -518,14 +580,17 @@ class _ExpandableBlockExerciseTileState
                           ),
                           const SizedBox(width: 6),
                           IconButton(
-                            key: s == _sets
+                            key: i == _repsControllers.length - 1
                                 ? Key(
                                     'remove_set_${widget.blockIndex}_${widget.exerciseIndex}',
                                   )
-                                : null,
-                            onPressed: (_sets > 1 && !widget.saving)
-                                ? _removeSet
-                                : null,
+                                : Key(
+                                    'remove_set_${widget.blockIndex}_${widget.exerciseIndex}_$i',
+                                  ),
+                            onPressed:
+                                (_repsControllers.length > 1 && !widget.saving)
+                                    ? () => _removeSetAt(i)
+                                    : null,
                             icon: const Icon(
                               Icons.remove_circle_outline_rounded,
                               size: 18,
@@ -612,9 +677,14 @@ class _ExpandableBlockExerciseTileState
 }
 
 class AddBlockDialog extends StatefulWidget {
-  const AddBlockDialog({super.key, required this.tokens});
+  const AddBlockDialog({
+    super.key,
+    required this.tokens,
+    this.initialBlock,
+  });
 
   final AppThemeTokens tokens;
+  final WorkoutBlockModel? initialBlock;
 
   @override
   State<AddBlockDialog> createState() => _AddBlockDialogState();
@@ -633,6 +703,49 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
   final _tabataRestController = TextEditingController(text: '10');
   final _roundsController = TextEditingController(text: '8');
   final _timeCapController = TextEditingController(text: '900');
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialBlock;
+    if (initial != null) {
+      _nameController.text = initial.name ?? '';
+      _groupingType = initial.groupingType;
+      _timingProtocol = initial.timingProtocol;
+      final cfg = initial.timingConfig;
+      switch (initial.timingProtocol) {
+        case 'fixed_rest':
+          if (cfg['rest_seconds'] != null) {
+            _restController.text = '${cfg['rest_seconds']}';
+          }
+        case 'emom':
+          if (cfg['interval_seconds'] != null) {
+            _intervalController.text = '${cfg['interval_seconds']}';
+          }
+          if (cfg['total_minutes'] != null) {
+            _totalMinutesController.text = '${cfg['total_minutes']}';
+          }
+        case 'amrap':
+          if (cfg['duration_seconds'] != null) {
+            _durationController.text = '${cfg['duration_seconds']}';
+          }
+        case 'tabata':
+          if (cfg['work_seconds'] != null) {
+            _workController.text = '${cfg['work_seconds']}';
+          }
+          if (cfg['rest_seconds'] != null) {
+            _tabataRestController.text = '${cfg['rest_seconds']}';
+          }
+          if (cfg['rounds'] != null) {
+            _roundsController.text = '${cfg['rounds']}';
+          }
+        case 'for_time':
+          if (cfg['time_cap_seconds'] != null) {
+            _timeCapController.text = '${cfg['time_cap_seconds']}';
+          }
+      }
+    }
+  }
 
   static const _groupings = [
     ('straight_set', 'Straight Set'),
@@ -691,22 +804,31 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
 
   void _confirm() {
     final trimmedName = _nameController.text.trim();
-    Navigator.of(context).pop(
-      WorkoutBlockModel(
-        id: 'temp-block-${DateTime.now().microsecondsSinceEpoch}',
-        orderIndex: 0,
-        name: trimmedName.isEmpty ? null : trimmedName,
-        groupingType: _groupingType,
-        timingProtocol: _timingProtocol,
-        timingConfig: _buildTimingConfig(),
-        exercises: const [],
-      ),
-    );
+    final initial = widget.initialBlock;
+    final result = initial != null
+        ? initial.copyWith(
+            name: trimmedName.isEmpty ? null : trimmedName,
+            clearName: trimmedName.isEmpty,
+            groupingType: _groupingType,
+            timingProtocol: _timingProtocol,
+            timingConfig: _buildTimingConfig(),
+          )
+        : WorkoutBlockModel(
+            id: 'temp-block-${DateTime.now().microsecondsSinceEpoch}',
+            orderIndex: 0,
+            name: trimmedName.isEmpty ? null : trimmedName,
+            groupingType: _groupingType,
+            timingProtocol: _timingProtocol,
+            timingConfig: _buildTimingConfig(),
+            exercises: const [],
+          );
+    Navigator.of(context).pop(result);
   }
 
   @override
   Widget build(BuildContext context) {
     final tokens = widget.tokens;
+    final isEditing = widget.initialBlock != null;
 
     return AlertDialog(
       key: const Key('add_block_dialog'),
@@ -715,7 +837,12 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
         borderRadius: BorderRadius.circular(tokens.cardRadius),
         side: BorderSide(color: tokens.border),
       ),
-      title: Text(AppStrings.addBlockDialogTitle, style: AppTypography.title),
+      title: Text(
+        isEditing
+            ? AppStrings.editBlockDialogTitle
+            : AppStrings.addBlockDialogTitle,
+        style: AppTypography.title,
+      ),
       content: SizedBox(
         width: 440,
         child: SingleChildScrollView(
@@ -795,7 +922,11 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
           key: const Key('confirm_add_block_button'),
           onPressed: _confirm,
           style: ElevatedButton.styleFrom(minimumSize: const Size(110, 42)),
-          child: const Text(AppStrings.addBlockButton),
+          child: Text(
+            isEditing
+                ? AppStrings.saveChangesButton
+                : AppStrings.addBlockButton,
+          ),
         ),
       ],
     );
@@ -1057,6 +1188,114 @@ class _AddExerciseDialogState extends ConsumerState<AddExerciseDialog> {
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text(AppStrings.cancelButton),
+        ),
+      ],
+    );
+  }
+}
+
+class EditRoutineDialog extends StatefulWidget {
+  const EditRoutineDialog({
+    super.key,
+    required this.tokens,
+    required this.initialName,
+    this.initialDescription,
+  });
+
+  final AppThemeTokens tokens;
+  final String initialName;
+  final String? initialDescription;
+
+  @override
+  State<EditRoutineDialog> createState() => _EditRoutineDialogState();
+}
+
+class _EditRoutineDialogState extends State<EditRoutineDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _nameController;
+  late final TextEditingController _descriptionController;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.initialName);
+    _descriptionController =
+        TextEditingController(text: widget.initialDescription ?? '');
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    if (!_formKey.currentState!.validate()) return;
+    final trimmedDesc = _descriptionController.text.trim();
+    Navigator.of(context).pop((
+      name: _nameController.text.trim(),
+      description: trimmedDesc.isEmpty ? null : trimmedDesc,
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = widget.tokens;
+
+    return AlertDialog(
+      key: const Key('edit_routine_dialog'),
+      backgroundColor: tokens.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(tokens.cardRadius),
+        side: BorderSide(color: tokens.border),
+      ),
+      title: Text(AppStrings.editRoutineDialogTitle, style: AppTypography.title),
+      content: SizedBox(
+        width: 440,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextFormField(
+                key: const Key('edit_routine_name_field'),
+                controller: _nameController,
+                textInputAction: TextInputAction.next,
+                validator: (val) => (val == null || val.trim().isEmpty)
+                    ? AppStrings.routineNameRequired
+                    : null,
+                decoration: const InputDecoration(
+                  labelText: AppStrings.routineNameLabel,
+                  hintText: AppStrings.routineNameHint,
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextFormField(
+                key: const Key('edit_routine_description_field'),
+                controller: _descriptionController,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  labelText: AppStrings.routineDescriptionLabel,
+                  hintText: AppStrings.routineDescriptionHint,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+          child: const Text(AppStrings.cancelButton),
+        ),
+        ElevatedButton(
+          key: const Key('confirm_edit_routine_button'),
+          onPressed: _confirm,
+          style: ElevatedButton.styleFrom(minimumSize: const Size(100, 42)),
+          child: const Text(AppStrings.saveChangesButton),
         ),
       ],
     );

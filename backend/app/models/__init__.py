@@ -10,6 +10,7 @@ from app.models.routine import (
     WorkoutBlock,
 )
 from app.models.user import User, UserRole
+from app.models.workout_session import SessionLog, WorkoutSession, WorkoutSessionStatus
 
 __all__ = [
     "Base",
@@ -23,10 +24,13 @@ __all__ = [
     "PasswordResetToken",
     "RefreshToken",
     "Routine",
+    "SessionLog",
     "TimingProtocol",
     "User",
     "UserRole",
     "WorkoutBlock",
+    "WorkoutSession",
+    "WorkoutSessionStatus",
     "generate_uuid7",
     "utc_now",
 ]

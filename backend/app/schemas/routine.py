@@ -46,13 +46,31 @@ _PROTOCOL_CONFIG_MODELS: dict[TimingProtocol, type[BaseModel]] = {
 }
 
 
+class SetDetailItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    reps: int | None = Field(default=None, ge=1, le=1000)
+    weight_kg: Decimal | None = Field(default=None, ge=0, le=1000)
+
+
 class BlockExerciseInput(BaseModel):
     exercise_id: uuid.UUID
     order_index: int = Field(default=0, ge=0)
     sets: int = Field(default=1, ge=1, le=50)
     reps: int | None = Field(default=None, ge=1, le=1000)
     weight_kg: Decimal | None = Field(default=None, ge=0, le=1000)
+    set_details: list[SetDetailItem] | None = Field(default=None, min_length=1, max_length=50)
     notes: str | None = Field(default=None, max_length=255)
+
+    @model_validator(mode="after")
+    def sync_set_details(self) -> "BlockExerciseInput":
+        if self.set_details is not None:
+            self.sets = len(self.set_details)
+            if self.reps is None:
+                self.reps = self.set_details[0].reps
+            if self.weight_kg is None:
+                self.weight_kg = self.set_details[0].weight_kg
+        return self
 
 
 class WorkoutBlockInput(BaseModel):
@@ -103,6 +121,7 @@ class BlockExerciseResponse(BaseModel):
     sets: int
     reps: int | None
     weight_kg: Decimal | None
+    set_details: list[SetDetailItem] | None = None
     notes: str | None
     exercise: ExerciseSummaryResponse | None = None
     created_at: datetime

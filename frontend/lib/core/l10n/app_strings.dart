@@ -83,6 +83,7 @@ abstract final class AppStrings {
   static const String navHome = 'Home';
   static const String navExercises = 'Exercises';
   static const String navRoutines = 'Routines';
+  static const String navSessions = 'Sessions';
   static const String navProfile = 'Profile';
   static const String openMenuTooltip = 'Toggle navigation menu';
 
@@ -146,6 +147,10 @@ abstract final class AppStrings {
   static const String routineNotFoundTitle = 'Routine not found';
   static const String addBlockButton = 'Add block';
   static const String addBlockDialogTitle = 'Add workout block';
+  static const String editBlockDialogTitle = 'Edit workout block';
+  static const String editBlockTooltip = 'Edit block';
+  static const String editRoutineTooltip = 'Edit routine';
+  static const String editRoutineDialogTitle = 'Edit routine details';
   static const String blockNameLabel = 'Block name (optional)';
   static const String blockNameHint = 'e.g. Primary Strength';
   static const String groupingTypeLabel = 'Grouping type';
@@ -173,4 +178,45 @@ abstract final class AppStrings {
   static const String createRoutineButton = 'Create routine';
   static const String noBlocksYetHint =
       'Add your first workout block to start building this routine.';
+
+  // Active Workout Session
+  static const String startWorkoutButton = 'Start workout';
+  static const String startShortButton = 'Start';
+  static const String activeSessionBadge = 'LIVE SESSION';
+  static const String elapsedTimeLabel = 'ELAPSED';
+  static const String restTimerLabel = 'REST TIMER';
+  static const String restFinishedLabel = 'REST COMPLETE';
+  static const String skipRestButton = 'Skip';
+  static const String addRest15Button = '+15s';
+  static const String setsProgressSuffix = 'SETS';
+  static const String completeSetTooltip = 'Mark set complete';
+  static const String uncompleteSetTooltip = 'Unlock set to edit';
+  static const String finishWorkoutButton = 'Finish workout';
+  static const String finishDialogTitle = 'Finish workout?';
+  static const String finishDialogBody =
+      'Confirm to wrap up this training session and save your workout log.';
+  static const String finishConfirmButton = 'Finish';
+  static const String uncompletedSetsDialogTitle = 'Uncompleted sets remaining';
+  static const String uncompletedSetsDialogBodySuffix =
+      'unchecked set(s) remaining. Only completed sets will be saved, and any unchecked sets will be excluded. Do you still want to finish?';
+  static const String finishAnywayButton = 'Finish anyway';
+  static const String syncRoutineDialogTitle = 'Save changes to routine?';
+  static const String syncRoutineDialogBody =
+      'Do you want to permanently update this routine with only the completed sets, reps, and weights from this session? Unchecked sets will be removed.';
+  static const String keepOriginalRoutineButton = 'Keep original';
+  static const String updateRoutineButton = 'Update routine';
+  static const String leaveSessionWarning =
+      'You have an active workout session. Reloading or closing this tab will discard your unsaved progress.';
+  static const String sessionNotFoundTitle = 'Workout session not found';
+
+  // Sessions History
+  static const String sessionsTitle = 'Workout Sessions';
+  static const String sessionsSubtitle =
+      'Review your completed training sessions and logged performance.';
+  static const String sessionsCountSuffix = 'SESSIONS';
+  static const String sessionsLoadError = 'Could not load sessions';
+  static const String noSessionsYet = 'No completed sessions yet';
+  static const String noSessionsHint =
+      'Start a routine and finish it to see your training history here.';
+  static const String noLoggedSetsHint = 'No completed sets logged in this session.';
 }

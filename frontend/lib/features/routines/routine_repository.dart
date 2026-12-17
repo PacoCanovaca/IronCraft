@@ -53,6 +53,27 @@ class RoutineRepository {
     });
   }
 
+  Future<RoutineModel> updateRoutineDetails(
+    String id, {
+    required String name,
+    String? description,
+  }) async {
+    return _guard(() async {
+      final trimmedDesc = description?.trim();
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/api/v1/routines/$id',
+        data: {
+          'name': name.trim(),
+          'description':
+              (trimmedDesc == null || trimmedDesc.isEmpty) ? null : trimmedDesc,
+        },
+      );
+      return RoutineModel.fromJson(
+        response.data!['data'] as Map<String, dynamic>,
+      );
+    });
+  }
+
   Future<RoutineModel> updateRoutineBlocks(
     String id,
     List<WorkoutBlockModel> blocks,

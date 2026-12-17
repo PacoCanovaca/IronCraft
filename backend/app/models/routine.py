@@ -98,6 +98,7 @@ class BlockExercise(BaseModelMixin, Base):
     sets: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     reps: Mapped[int | None] = mapped_column(Integer, nullable=True)
     weight_kg: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
+    set_details: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB, nullable=True)
     notes: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     block: Mapped[WorkoutBlock] = relationship(back_populates="exercises")

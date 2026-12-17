@@ -142,6 +142,21 @@ class RoutineService:
                         sets=ex.sets,
                         reps=ex.reps,
                         weight_kg=ex.weight_kg,
+                        set_details=(
+                            [
+                                {
+                                    "reps": item_set.reps,
+                                    "weight_kg": (
+                                        float(item_set.weight_kg)
+                                        if item_set.weight_kg is not None
+                                        else None
+                                    ),
+                                }
+                                for item_set in ex.set_details
+                            ]
+                            if ex.set_details is not None
+                            else None
+                        ),
                         notes=ex.notes.strip() if ex.notes else None,
                     )
                     for ex_idx, ex in enumerate(item.exercises)

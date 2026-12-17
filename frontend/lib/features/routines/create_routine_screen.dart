@@ -73,6 +73,20 @@ class _CreateRoutineScreenState extends ConsumerState<CreateRoutineScreen> {
     });
   }
 
+  Future<void> _openEditBlockModal(int blockIndex) async {
+    final tokens =
+        Theme.of(context).extension<AppThemeTokens>() ?? AppThemeTokens.dark;
+    final updatedBlock = await showDialog<WorkoutBlockModel>(
+      context: context,
+      builder: (context) => AddBlockDialog(
+        tokens: tokens,
+        initialBlock: _blocks[blockIndex],
+      ),
+    );
+    if (updatedBlock == null) return;
+    setState(() => _blocks[blockIndex] = updatedBlock);
+  }
+
   Future<void> _openAddBlockModal() async {
     final tokens =
         Theme.of(context).extension<AppThemeTokens>() ?? AppThemeTokens.dark;
@@ -299,6 +313,7 @@ class _CreateRoutineScreenState extends ConsumerState<CreateRoutineScreen> {
                         onRemoveExercise: (exIdx) =>
                             _removeExercise(bIdx, exIdx),
                         onAddExercise: () => _openAddExerciseModal(bIdx),
+                        onEditBlock: () => _openEditBlockModal(bIdx),
                         onRemoveBlock: () => _removeBlock(bIdx),
                       ),
                       const SizedBox(height: AppSpacing.md),

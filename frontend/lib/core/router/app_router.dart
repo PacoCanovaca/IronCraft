@@ -14,6 +14,8 @@ import 'package:ironcraft/features/routines/create_routine_screen.dart';
 import 'package:ironcraft/features/routines/routine_detail_screen.dart';
 import 'package:ironcraft/features/routines/routine_models.dart';
 import 'package:ironcraft/features/routines/routines_screen.dart';
+import 'package:ironcraft/features/sessions/active_session_screen.dart';
+import 'package:ironcraft/features/sessions/sessions_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -112,6 +114,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: 'routine-detail',
         builder: (context, state) => RoutineDetailScreen(
           routineId: state.pathParameters['id']!,
+          initialRoutine: state.extra is RoutineModel
+              ? state.extra as RoutineModel
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: '/sessions',
+        name: 'sessions',
+        builder: (context, state) => const SessionsScreen(),
+      ),
+      GoRoute(
+        path: '/sessions/active/:routineId',
+        name: 'active-session',
+        builder: (context, state) => ActiveSessionScreen(
+          routineId: state.pathParameters['routineId']!,
           initialRoutine: state.extra is RoutineModel
               ? state.extra as RoutineModel
               : null,

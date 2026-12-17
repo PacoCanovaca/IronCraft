@@ -217,15 +217,17 @@ def test_routines_crud_protocols_and_ownership() -> None:
                     assert resp.status_code == 403
                     assert resp.json()["error"]["code"] == "FORBIDDEN"
 
-                # 200 PATCH own routine (rename + replace blocks)
+                # 200 PATCH own routine (rename + replace blocks with per-set set_details)
                 updated = await client.patch(
                     f"/api/v1/routines/{routine_id}",
                     headers=headers_a,
                     json={
                         "name": "Updated Hybrid",
+                        "description": "Updated focus",
                         "blocks": [
                             {
                                 "order_index": 0,
+                                "name": "Pyramid Block",
                                 "grouping_type": "superset",
                                 "timing_protocol": "tabata",
                                 "timing_config": {
@@ -233,13 +235,34 @@ def test_routines_crud_protocols_and_ownership() -> None:
                                     "rest_seconds": 10,
                                     "rounds": 8,
                                 },
+                                "exercises": [
+                                    {
+                                        "exercise_id": squat_id,
+                                        "order_index": 0,
+                                        "sets": 3,
+                                        "set_details": [
+                                            {"reps": 12, "weight_kg": 24},
+                                            {"reps": 14, "weight_kg": 26},
+                                            {"reps": 15, "weight_kg": 28},
+                                        ],
+                                    }
+                                ],
                             }
                         ],
                     },
                 )
                 assert updated.status_code == 200
-                assert updated.json()["data"]["name"] == "Updated Hybrid"
-                assert len(updated.json()["data"]["blocks"]) == 1
+                updated_data = updated.json()["data"]
+                assert updated_data["name"] == "Updated Hybrid"
+                assert updated_data["description"] == "Updated focus"
+                assert len(updated_data["blocks"]) == 1
+                updated_ex = updated_data["blocks"][0]["exercises"][0]
+                assert updated_ex["sets"] == 3
+                assert len(updated_ex["set_details"]) == 3
+                assert updated_ex["set_details"][0]["reps"] == 12
+                assert float(updated_ex["set_details"][0]["weight_kg"]) == 24.0
+                assert updated_ex["set_details"][2]["reps"] == 15
+                assert float(updated_ex["set_details"][2]["weight_kg"]) == 28.0
 
                 # 200 DELETE (soft delete) -> subsequent GET returns 404
                 deleted = await client.delete(
