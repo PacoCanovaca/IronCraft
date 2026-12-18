@@ -41,6 +41,9 @@ class WorkoutBlockCard extends StatelessWidget {
     final blockTitle = (block.name != null && block.name!.trim().isNotEmpty)
         ? block.name!
         : 'Block ${blockIndex + 1}';
+    final maxSets = block.maxTotalSets;
+    final remainingSets = block.remainingSets;
+    final canAddMoreSets = remainingSets == null || remainingSets > 0;
 
     return Container(
       key: Key('workout_block_$blockIndex'),
@@ -114,6 +117,15 @@ class WorkoutBlockCard extends StatelessWidget {
                               '${block.protocolLabel.toUpperCase()} · ${block.timingSummary.toUpperCase()}',
                           color: tokens.warning,
                         ),
+                        if (maxSets != null)
+                          _BlockPill(
+                            pillKey: Key('block_set_budget_$blockIndex'),
+                            label:
+                                '${block.assignedSets}/$maxSets ${AppStrings.setsAssignedSuffix}',
+                            color: remainingSets == 0
+                                ? AppColors.brand
+                                : tokens.info,
+                          ),
                       ],
                     ),
                   ],
@@ -158,6 +170,7 @@ class WorkoutBlockCard extends StatelessWidget {
                 tokens: tokens,
                 expanded: expandedKeys.contains('$blockIndex:$exIdx'),
                 saving: saving,
+                canAddSet: canAddMoreSets,
                 showSaveButton: showPerExerciseSave,
                 onToggleExpanded: () => onToggleExpanded('$blockIndex:$exIdx'),
                 onSave: (updated) => onUpdateExercise(exIdx, updated),
@@ -169,20 +182,23 @@ class WorkoutBlockCard extends StatelessWidget {
           const SizedBox(height: 14),
           Align(
             alignment: Alignment.centerLeft,
-            child: Semantics(
-              identifier: 'add-exercise-block-$blockIndex',
-              child: OutlinedButton.icon(
-                key: Key('add_exercise_block_$blockIndex'),
-                onPressed: saving ? null : onAddExercise,
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: const Text(AppStrings.addExerciseButton),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.brand,
-                  side: BorderSide(
-                    color: AppColors.brand.withValues(alpha: 0.55),
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
+            child: Tooltip(
+              message: canAddMoreSets ? '' : AppStrings.blockSetLimitReachedHint,
+              child: Semantics(
+                identifier: 'add-exercise-block-$blockIndex',
+                child: OutlinedButton.icon(
+                  key: Key('add_exercise_block_$blockIndex'),
+                  onPressed: (saving || !canAddMoreSets) ? null : onAddExercise,
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: const Text(AppStrings.addExerciseButton),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.brand,
+                    side: BorderSide(
+                      color: AppColors.brand.withValues(alpha: 0.55),
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
                   ),
                 ),
               ),
@@ -195,14 +211,20 @@ class WorkoutBlockCard extends StatelessWidget {
 }
 
 class _BlockPill extends StatelessWidget {
-  const _BlockPill({required this.label, required this.color});
+  const _BlockPill({
+    this.pillKey,
+    required this.label,
+    required this.color,
+  });
 
+  final Key? pillKey;
   final String label;
   final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: pillKey,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
@@ -226,6 +248,7 @@ class _ExpandableBlockExerciseTile extends StatefulWidget {
     required this.tokens,
     required this.expanded,
     required this.saving,
+    required this.canAddSet,
     required this.showSaveButton,
     required this.onToggleExpanded,
     required this.onSave,
@@ -238,6 +261,7 @@ class _ExpandableBlockExerciseTile extends StatefulWidget {
   final AppThemeTokens tokens;
   final bool expanded;
   final bool saving;
+  final bool canAddSet;
   final bool showSaveButton;
   final VoidCallback onToggleExpanded;
   final ValueChanged<BlockExerciseModel> onSave;
@@ -319,7 +343,7 @@ class _ExpandableBlockExerciseTileState
   }
 
   void _addSet() {
-    if (_repsControllers.length >= 50) return;
+    if (!widget.canAddSet || _repsControllers.length >= 50) return;
     final lastReps = _repsControllers.isNotEmpty ? _repsControllers.last.text : '';
     final lastWeight =
         _weightControllers.isNotEmpty ? _weightControllers.last.text : '';
@@ -617,19 +641,26 @@ class _ExpandableBlockExerciseTileState
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          OutlinedButton.icon(
-                            key: Key(
-                              'add_set_${widget.blockIndex}_${widget.exerciseIndex}',
-                            ),
-                            onPressed: widget.saving ? null : _addSet,
-                            icon: const Icon(Icons.add_rounded, size: 16),
-                            label: const Text(AppStrings.addSetButton),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.textPrimary,
-                              side: BorderSide(color: tokens.border),
-                              shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.sm),
+                          Tooltip(
+                            message: widget.canAddSet
+                                ? ''
+                                : AppStrings.blockSetLimitReachedHint,
+                            child: OutlinedButton.icon(
+                              key: Key(
+                                'add_set_${widget.blockIndex}_${widget.exerciseIndex}',
+                              ),
+                              onPressed: (widget.saving || !widget.canAddSet)
+                                  ? null
+                                  : _addSet,
+                              icon: const Icon(Icons.add_rounded, size: 16),
+                              label: const Text(AppStrings.addSetButton),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.textPrimary,
+                                side: BorderSide(color: tokens.border),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.sm),
+                                ),
                               ),
                             ),
                           ),
@@ -806,13 +837,15 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
     final trimmedName = _nameController.text.trim();
     final initial = widget.initialBlock;
     final result = initial != null
-        ? initial.copyWith(
-            name: trimmedName.isEmpty ? null : trimmedName,
-            clearName: trimmedName.isEmpty,
-            groupingType: _groupingType,
-            timingProtocol: _timingProtocol,
-            timingConfig: _buildTimingConfig(),
-          )
+        ? initial
+            .copyWith(
+              name: trimmedName.isEmpty ? null : trimmedName,
+              clearName: trimmedName.isEmpty,
+              groupingType: _groupingType,
+              timingProtocol: _timingProtocol,
+              timingConfig: _buildTimingConfig(),
+            )
+            .clampedToProtocolBudget()
         : WorkoutBlockModel(
             id: 'temp-block-${DateTime.now().microsecondsSinceEpoch}',
             orderIndex: 0,

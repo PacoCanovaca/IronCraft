@@ -105,6 +105,32 @@ def test_routines_crud_protocols_and_ownership() -> None:
                 assert bad_cfg.status_code == 422
                 assert bad_cfg.json()["error"]["code"] == "VALIDATION_ERROR"
 
+                # 422 EMOM/Tabata total sets exceeding protocol budget
+                bad_tabata_sets = await client.post(
+                    "/api/v1/routines",
+                    headers=headers_a,
+                    json={
+                        "name": "Overbooked Tabata",
+                        "blocks": [
+                            {
+                                "grouping_type": "circuit",
+                                "timing_protocol": "tabata",
+                                "timing_config": {
+                                    "work_seconds": 20,
+                                    "rest_seconds": 10,
+                                    "rounds": 4,
+                                },
+                                "exercises": [
+                                    {"exercise_id": squat_id, "sets": 3, "reps": 10},
+                                    {"exercise_id": second_ex_id, "sets": 2, "reps": 10},
+                                ],
+                            }
+                        ],
+                    },
+                )
+                assert bad_tabata_sets.status_code == 422
+                assert bad_tabata_sets.json()["error"]["code"] == "VALIDATION_ERROR"
+
                 # 201 create routine with all 5 protocols & 3 grouping types
                 created = await client.post(
                     "/api/v1/routines",

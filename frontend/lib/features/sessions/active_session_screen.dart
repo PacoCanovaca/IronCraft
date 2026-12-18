@@ -287,7 +287,9 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
         }).toList();
         updatedExercises.add(ex.copyWith(setDetails: details));
       }
-      updatedBlocks.add(block.copyWith(exercises: updatedExercises));
+      if (updatedExercises.isNotEmpty) {
+        updatedBlocks.add(block.copyWith(exercises: updatedExercises));
+      }
     }
     return updatedBlocks;
   }

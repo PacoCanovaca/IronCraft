@@ -163,6 +163,9 @@ abstract final class AppStrings {
   static const String roundsLabel = 'Rounds';
   static const String timeCapSecondsLabel = 'Time cap (sec)';
   static const String removeBlockTooltip = 'Remove block';
+  static const String setsAssignedSuffix = 'SETS ASSIGNED';
+  static const String blockSetLimitReachedHint =
+      'All sets for this protocol are assigned. Reduce sets on another exercise to add more.';
 
   // Create Routine
   static const String newRoutineButton = 'New routine';

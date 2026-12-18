@@ -830,10 +830,7 @@ void main() {
     expect(find.byKey(const Key('global_session_timer')), findsOneWidget);
     expect(find.byKey(const Key('rest_timer_banner')), findsNothing);
 
-    // Completing EMOM set (orderIndex 1, set 1) locks inputs and does NOT start rest timer
-    await tester.ensureVisible(find.byKey(const Key('toggle_set_1_1')));
-    await tester.tap(find.byKey(const Key('toggle_set_1_1')));
-    await tester.pump();
+    // EMOM set (orderIndex 1, set 1) left UNCHECKED so its entire block gets removed on sync!
     expect(find.byKey(const Key('rest_timer_banner')), findsNothing);
 
     // Completing Tabata set (orderIndex 2, set 1) DOES start 00:10 rest timer!
@@ -858,7 +855,7 @@ void main() {
     );
     expect(fakeSessionRepo.createCalls, 0);
 
-    // Finish workout with 1 unchecked set -> shows uncompleted_sets_dialog warning!
+    // Finish workout with 2 unchecked sets -> shows uncompleted_sets_dialog warning!
     await tester.ensureVisible(find.byKey(const Key('finish_workout_button')));
     await tester.tap(find.byKey(const Key('finish_workout_button')));
     await tester.pumpAndSettle();
@@ -871,12 +868,17 @@ void main() {
     await tester.tap(find.byKey(const Key('update_routine_changes_button')));
     await tester.pumpAndSettle();
 
-    // Persisted once at Finish with ONLY the 3 completed sets
+    // Persisted once at Finish with ONLY the 2 completed sets
     expect(fakeSessionRepo.createCalls, 1);
     expect(fakeSessionRepo.sessions.length, 1);
-    expect(fakeSessionRepo.sessions.first.logs.length, 3);
+    expect(fakeSessionRepo.sessions.first.logs.length, 2);
 
-    // Permanent routine trimmed Bench Press from 2 sets -> 1 set (10 reps)
+    // Permanent routine trimmed Bench Press from 2 -> 1 set AND removed the empty EMOM block!
+    expect(fakeRoutineRepo.current.blocks.length, 2);
+    expect(
+      fakeRoutineRepo.current.blocks.any((b) => b.id == 'block-emom'),
+      isFalse,
+    );
     final benchEx = fakeRoutineRepo.current.blocks.first.exercises.first;
     expect(benchEx.sets, 1);
     expect(benchEx.resolvedSetDetails.first.reps, 10);
@@ -886,7 +888,49 @@ void main() {
     expect(find.byKey(const Key('sessions_list')), findsOneWidget);
     await tester.tap(find.byKey(Key('session_header_${fakeSessionRepo.sessions.first.id}')));
     await tester.pumpAndSettle();
-    expect(find.text('10'), findsNWidgets(2));
+    expect(find.text('10'), findsOneWidget);
+  });
+
+  test('WorkoutBlockModel enforces EMOM and Tabata total sets budget and clamps excess', () {
+    const emomBlock = WorkoutBlockModel(
+      id: 'b-emom',
+      orderIndex: 0,
+      groupingType: 'superset',
+      timingProtocol: 'emom',
+      timingConfig: {'interval_seconds': 60, 'total_minutes': 6},
+      exercises: [
+        BlockExerciseModel(
+          id: 'e1',
+          exerciseId: 'ex-1',
+          orderIndex: 0,
+          sets: 4,
+          reps: 8,
+        ),
+        BlockExerciseModel(
+          id: 'e2',
+          exerciseId: 'ex-2',
+          orderIndex: 1,
+          sets: 4,
+          reps: 8,
+        ),
+      ],
+    );
+    expect(emomBlock.maxTotalSets, 6);
+    expect(emomBlock.assignedSets, 8);
+    final clamped = emomBlock.clampedToProtocolBudget();
+    expect(clamped.assignedSets, 6);
+    expect(clamped.exercises[0].sets, 4);
+    expect(clamped.exercises[1].sets, 2);
+
+    const tabataBlock = WorkoutBlockModel(
+      id: 'b-tabata',
+      orderIndex: 0,
+      groupingType: 'circuit',
+      timingProtocol: 'tabata',
+      timingConfig: {'work_seconds': 20, 'rest_seconds': 10, 'rounds': 8},
+    );
+    expect(tabataBlock.maxTotalSets, 8);
+    expect(tabataBlock.remainingSets, 8);
   });
 }
 

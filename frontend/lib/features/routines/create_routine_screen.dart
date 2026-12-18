@@ -108,6 +108,9 @@ class _CreateRoutineScreenState extends ConsumerState<CreateRoutineScreen> {
     if (picked == null) return;
 
     setState(() {
+      final remaining = _blocks[blockIndex].remainingSets;
+      if (remaining != null && remaining <= 0) return;
+      final defaultSets = remaining == null ? 3 : remaining.clamp(1, 3);
       final exercises =
           List<BlockExerciseModel>.from(_blocks[blockIndex].exercises)
             ..add(
@@ -115,7 +118,7 @@ class _CreateRoutineScreenState extends ConsumerState<CreateRoutineScreen> {
                 id: 'temp-${DateTime.now().microsecondsSinceEpoch}',
                 exerciseId: picked.id,
                 orderIndex: _blocks[blockIndex].exercises.length,
-                sets: 3,
+                sets: defaultSets,
                 reps: 10,
                 weightKg: null,
                 exercise: RoutineExerciseSummary(

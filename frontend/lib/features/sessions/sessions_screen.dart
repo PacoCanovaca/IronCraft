@@ -278,7 +278,7 @@ class _SessionHistoryCard extends StatelessWidget {
     final Map<String, List<SessionLogModel>> byEx = {};
     final List<String> order = [];
     for (final log in logs) {
-      final key = '${log.orderIndex}:${log.exerciseId}';
+      final key = '${log.workoutBlockId ?? ''}:${log.exerciseId}';
       if (!byEx.containsKey(key)) {
         byEx[key] = [];
         order.add(key);

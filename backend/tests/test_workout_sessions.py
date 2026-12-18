@@ -215,11 +215,50 @@ def test_workout_sessions_lifecycle_logs_and_ownership() -> None:
                 assert comp_data["notes"] == "Felt strong"
                 assert len(comp_data["logs"]) == 2
 
-                # 200 list sessions: User A sees 1, User B sees 0
+                # 201 completed session preserves order_index=0 across all sets of first exercise
+                direct_completed = await client.post(
+                    "/api/v1/workout-sessions",
+                    headers=headers_a,
+                    json={
+                        "name": "Direct Completed",
+                        "status": "completed",
+                        "duration_seconds": 600,
+                        "logs": [
+                            {
+                                "exercise_id": ex1_id,
+                                "order_index": 0,
+                                "set_number": 1,
+                                "reps_completed": 10,
+                                "weight_kg": 60,
+                                "completed": True,
+                            },
+                            {
+                                "exercise_id": ex1_id,
+                                "order_index": 0,
+                                "set_number": 2,
+                                "reps_completed": 10,
+                                "weight_kg": 65,
+                                "completed": True,
+                            },
+                            {
+                                "exercise_id": ex2_id,
+                                "order_index": 1,
+                                "set_number": 1,
+                                "reps_completed": 10,
+                                "completed": True,
+                            },
+                        ],
+                    },
+                )
+                assert direct_completed.status_code == 201
+                dc_logs = direct_completed.json()["data"]["logs"]
+                assert [log["order_index"] for log in dc_logs] == [0, 0, 1]
+
+                # 200 list sessions: User A sees 2, User B sees 0
                 list_a = await client.get("/api/v1/workout-sessions", headers=headers_a)
                 list_b = await client.get("/api/v1/workout-sessions", headers=headers_b)
                 assert list_a.status_code == 200
-                assert list_a.json()["meta"]["total"] == 1
+                assert list_a.json()["meta"]["total"] == 2
                 assert list_b.status_code == 200
                 assert list_b.json()["meta"]["total"] == 0
 

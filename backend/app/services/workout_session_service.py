@@ -269,7 +269,7 @@ class WorkoutSessionService:
             SessionLog(
                 workout_block_id=item.workout_block_id,
                 exercise_id=item.exercise_id,
-                order_index=item.order_index if item.order_index else idx,
+                order_index=item.order_index,
                 set_number=item.set_number,
                 reps_completed=item.reps_completed,
                 weight_kg=item.weight_kg,
@@ -277,7 +277,7 @@ class WorkoutSessionService:
                 completed=item.completed,
                 notes=item.notes.strip() if item.notes else None,
             )
-            for idx, item in enumerate(inputs)
+            for item in inputs
         ]
 
     @staticmethod

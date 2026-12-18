@@ -86,6 +86,22 @@ class WorkoutBlockInput(BaseModel):
         schema = _PROTOCOL_CONFIG_MODELS[self.timing_protocol]
         validated = schema.model_validate(self.timing_config)
         self.timing_config = validated.model_dump()
+
+        max_sets: int | None = None
+        if self.timing_protocol == TimingProtocol.EMOM:
+            interval = int(self.timing_config["interval_seconds"])
+            total_minutes = int(self.timing_config["total_minutes"])
+            max_sets = max(1, (total_minutes * 60) // interval)
+        elif self.timing_protocol == TimingProtocol.TABATA:
+            max_sets = int(self.timing_config["rounds"])
+
+        if max_sets is not None:
+            assigned_sets = sum(ex.sets for ex in self.exercises)
+            if assigned_sets > max_sets:
+                raise ValueError(
+                    f"Total sets across exercises ({assigned_sets}) cannot exceed "
+                    f"protocol limit ({max_sets}) for {self.timing_protocol.value}"
+                )
         return self
 
 

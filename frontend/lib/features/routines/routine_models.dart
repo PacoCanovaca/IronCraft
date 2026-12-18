@@ -276,6 +276,46 @@ class WorkoutBlockModel {
     }
   }
 
+  /// Total set budget dictated by the timing protocol for EMOM and Tabata.
+  int? get maxTotalSets {
+    switch (timingProtocol) {
+      case 'emom':
+        final interval =
+            (timingConfig['interval_seconds'] as num?)?.toInt() ?? 60;
+        final totalMin =
+            (timingConfig['total_minutes'] as num?)?.toInt() ?? 10;
+        final safeInterval = interval > 0 ? interval : 60;
+        return ((totalMin * 60) ~/ safeInterval).clamp(1, 500);
+      case 'tabata':
+        final rounds = (timingConfig['rounds'] as num?)?.toInt() ?? 8;
+        return rounds.clamp(1, 50);
+      default:
+        return null;
+    }
+  }
+
+  int get assignedSets =>
+      exercises.fold<int>(0, (sum, ex) => sum + ex.resolvedSetDetails.length);
+
+  int? get remainingSets =>
+      maxTotalSets == null ? null : maxTotalSets! - assignedSets;
+
+  /// Trims exercise sets from the end if protocol changes lower [maxTotalSets].
+  WorkoutBlockModel clampedToProtocolBudget() {
+    final cap = maxTotalSets;
+    if (cap == null || assignedSets <= cap) return this;
+    var remaining = cap;
+    final trimmed = <BlockExerciseModel>[];
+    for (final ex in exercises) {
+      if (remaining <= 0) break;
+      final details = ex.resolvedSetDetails;
+      final take = details.length <= remaining ? details.length : remaining;
+      trimmed.add(ex.copyWith(setDetails: details.sublist(0, take)));
+      remaining -= take;
+    }
+    return copyWith(exercises: trimmed);
+  }
+
   WorkoutBlockModel copyWith({
     String? name,
     bool clearName = false,
