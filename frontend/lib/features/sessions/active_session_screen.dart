@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
+import 'package:ironcraft/features/dashboard/dashboard_provider.dart';
 import 'package:ironcraft/features/routines/routine_models.dart';
 import 'package:ironcraft/features/routines/routine_provider.dart';
 import 'package:ironcraft/features/routines/routine_repository.dart';
@@ -497,6 +498,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
       }
 
       ref.invalidate(workoutSessionsProvider);
+      ref.invalidate(dashboardSummaryProvider);
       _removeBeforeUnloadGuard?.call();
       _removeBeforeUnloadGuard = null;
       if (!mounted) return;

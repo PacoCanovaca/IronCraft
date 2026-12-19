@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
+import 'package:ironcraft/features/dashboard/dashboard_provider.dart';
 import 'package:ironcraft/features/exercises/exercise_models.dart';
 import 'package:ironcraft/features/routines/routine_models.dart';
 import 'package:ironcraft/features/routines/routine_provider.dart';
@@ -64,6 +65,7 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
       });
       ref.invalidate(routinesProvider);
       ref.invalidate(routineDetailProvider(widget.routineId));
+      ref.invalidate(dashboardSummaryProvider);
     } catch (err) {
       if (!mounted) return;
       setState(() {
@@ -149,6 +151,7 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
       });
       ref.invalidate(routinesProvider);
       ref.invalidate(routineDetailProvider(widget.routineId));
+      ref.invalidate(dashboardSummaryProvider);
     } catch (err) {
       if (!mounted) return;
       setState(() {

@@ -9,6 +9,7 @@ from app.schemas.auth import (
     AuthResponse,
     ForgotPasswordRequest,
     LoginRequest,
+    LogoutRequest,
     MessageResponse,
     RefreshRequest,
     RegisterRequest,
@@ -84,3 +85,16 @@ async def reset_password(
         new_password=payload.new_password,
     )
     return ApiResponse(data=MessageResponse(message="Password has been reset successfully."))
+
+
+@router.post("/logout", response_model=ApiResponse[MessageResponse])
+async def logout(
+    current_user: Annotated[User, Depends(get_current_user)],
+    service: Annotated[AuthService, Depends(get_auth_service)],
+    payload: LogoutRequest | None = None,
+) -> ApiResponse[MessageResponse]:
+    await service.logout(
+        current_user,
+        refresh_token=payload.refresh_token if payload else None,
+    )
+    return ApiResponse(data=MessageResponse(message="Logged out successfully."))

@@ -7,9 +7,11 @@ import 'package:ironcraft/features/auth/forgot_password_screen.dart';
 import 'package:ironcraft/features/auth/login_screen.dart';
 import 'package:ironcraft/features/auth/register_screen.dart';
 import 'package:ironcraft/features/auth/reset_password_screen.dart';
+import 'package:ironcraft/features/dashboard/home_screen.dart';
 import 'package:ironcraft/features/exercises/exercise_catalog_screen.dart';
 import 'package:ironcraft/features/exercises/exercise_detail_screen.dart';
 import 'package:ironcraft/features/exercises/exercise_models.dart';
+import 'package:ironcraft/features/profile/profile_screen.dart';
 import 'package:ironcraft/features/routines/create_routine_screen.dart';
 import 'package:ironcraft/features/routines/routine_detail_screen.dart';
 import 'package:ironcraft/features/routines/routine_models.dart';
@@ -86,6 +88,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/',
+        name: 'home',
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: '/home',
+        redirect: (context, state) => '/',
+      ),
+      GoRoute(
+        path: '/exercises',
         name: 'catalog',
         builder: (context, state) => const ExerciseCatalogScreen(),
       ),
@@ -123,6 +134,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sessions',
         name: 'sessions',
         builder: (context, state) => const SessionsScreen(),
+      ),
+      GoRoute(
+        path: '/profile',
+        name: 'profile',
+        builder: (context, state) => const ProfileScreen(),
       ),
       GoRoute(
         path: '/sessions/active/:routineId',

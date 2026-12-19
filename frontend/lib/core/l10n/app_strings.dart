@@ -222,4 +222,37 @@ abstract final class AppStrings {
   static const String noSessionsHint =
       'Start a routine and finish it to see your training history here.';
   static const String noLoggedSetsHint = 'No completed sets logged in this session.';
+
+  // Home Dashboard
+  static const String homeGreetingPrefix = 'Welcome back';
+  static const String homeSubtitle =
+      'Quick access to your training library, active routines, and performance stats.';
+  static const String quickAccessSectionTitle = 'Quick Access';
+  static const String quickExercisesDesc = 'Browse movements & form guides';
+  static const String quickRoutinesDesc = 'Build blocks & launch workouts';
+  static const String quickSessionsDesc = 'Review completed training logs';
+  static const String topExercisesTitle = 'Top Exercises';
+  static const String topExercisesSubtitle = 'Most practiced across completed sessions';
+  static const String noTopExercisesYet = 'No exercise stats yet';
+  static const String noTopExercisesHint =
+      'Complete your first workout session to track your most practiced movements.';
+  static const String recentRoutinesTitle = 'Recent Routines';
+  static const String recentRoutinesSubtitle = 'Jump straight into your latest plans';
+  static const String viewAllLink = 'View all';
+  static const String dashboardLoadError = 'Could not load dashboard summary';
+
+  // Profile
+  static const String profileTitle = 'Profile';
+  static const String profileSubtitle =
+      'Manage your account details, password, and active session.';
+  static const String accountDetailsSectionTitle = 'Account Details';
+  static const String saveProfileButton = 'Save changes';
+  static const String profileUpdatedMessage = 'Account details updated.';
+  static const String securitySectionTitle = 'Security & Session';
+  static const String currentPasswordLabel = 'Current password';
+  static const String currentPasswordRequired = 'Current password is required';
+  static const String passwordChangedMessage = 'Password updated successfully.';
+  static const String logOutButton = 'Log out';
+  static const String logOutHint =
+      'Sign out of this device and revoke your active refresh token.';
 }

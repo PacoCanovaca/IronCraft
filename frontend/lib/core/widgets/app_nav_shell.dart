@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
+import 'package:ironcraft/core/widgets/ironcraft_logo_mark.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,14 +34,17 @@ class _AppNavShellState extends ConsumerState<AppNavShell>
     if (_tabletMenuOpen) {
       setState(() => _tabletMenuOpen = false);
     }
-    if (section == NavSection.exercises) {
+    if (section == NavSection.home) {
       context.go('/');
+    } else if (section == NavSection.exercises) {
+      context.go('/exercises');
     } else if (section == NavSection.routines) {
       context.go('/routines');
     } else if (section == NavSection.sessions) {
       context.go('/sessions');
+    } else if (section == NavSection.profile) {
+      context.go('/profile');
     }
-    // Home and Profile pages are intentionally not wired yet.
   }
 
   @override
@@ -149,19 +153,7 @@ class _TopNavBar extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                color: AppColors.brand,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: const Icon(
-                Icons.fitness_center_rounded,
-                color: AppColors.onBrand,
-                size: 18,
-              ),
-            ),
+            const IronCraftLogoMark(size: 36),
             const SizedBox(width: 10),
             Flexible(
               child: Text(
@@ -185,21 +177,32 @@ class _TopNavBar extends StatelessWidget {
         if (!isMobile) ...[
           Semantics(
             identifier: 'navbar-profile-button',
+            button: true,
             child: Tooltip(
               message: userLabel ?? AppStrings.navProfile,
-              child: Container(
+              child: InkWell(
                 key: const Key('navbar_profile_button'),
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: tokens.card,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(color: tokens.border),
-                ),
-                child: const Icon(
-                  Icons.person_outline_rounded,
-                  size: 18,
-                  color: AppColors.brand,
+                onTap: () => onSectionTap(NavSection.profile),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: activeSection == NavSection.profile
+                        ? AppColors.brand.withValues(alpha: 0.16)
+                        : tokens.card,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(
+                      color: activeSection == NavSection.profile
+                          ? AppColors.brand
+                          : tokens.border,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.person_outline_rounded,
+                    size: 18,
+                    color: AppColors.brand,
+                  ),
                 ),
               ),
             ),

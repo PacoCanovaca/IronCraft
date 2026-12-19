@@ -84,6 +84,50 @@ class AuthRepository {
     });
   }
 
+  Future<AuthUser> updateProfile({
+    String? fullName,
+    String? email,
+  }) async {
+    return _guard(() async {
+      final response = await _dio.patch<Map<String, dynamic>>(
+        '/api/v1/users/me',
+        data: {
+          'full_name': fullName?.trim(),
+          if (email != null && email.trim().isNotEmpty) 'email': email.trim(),
+        },
+      );
+      return AuthUser.fromJson(
+        response.data!['data'] as Map<String, dynamic>,
+      );
+    });
+  }
+
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    return _guard(() async {
+      await _dio.post<Map<String, dynamic>>(
+        '/api/v1/users/me/change-password',
+        data: {
+          'current_password': currentPassword,
+          'new_password': newPassword,
+        },
+      );
+    });
+  }
+
+  Future<void> logout({String? refreshToken}) async {
+    return _guard(() async {
+      await _dio.post<Map<String, dynamic>>(
+        '/api/v1/auth/logout',
+        data: {
+          'refresh_token': ?refreshToken,
+        },
+      );
+    });
+  }
+
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
       return await action();

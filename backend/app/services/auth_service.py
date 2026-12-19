@@ -21,9 +21,11 @@ from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.repositories.user_repository import UserRepository
 from app.schemas.auth import (
     AuthResponse,
+    ChangePasswordRequest,
     LoginRequest,
     RegisterRequest,
     TokenPairResponse,
+    UpdateProfileRequest,
     UserResponse,
 )
 
@@ -149,8 +151,67 @@ class AuthService:
         await self.refresh_tokens.revoke_all_for_user(user.id)
         await self.db.commit()
 
+    async def logout(
+        self,
+        current_user: User,
+        refresh_token: str | None = None,
+    ) -> None:
+        if refresh_token:
+            stored = await self.refresh_tokens.get_by_hash(
+                hash_refresh_token(refresh_token)
+            )
+            if stored is not None and stored.user_id == current_user.id:
+                await self.refresh_tokens.revoke(stored)
+        else:
+            await self.refresh_tokens.revoke_all_for_user(current_user.id)
+        await self.db.commit()
+
+    async def update_profile(
+        self,
+        current_user: User,
+        payload: UpdateProfileRequest,
+    ) -> UserResponse:
+        if payload.email is not None:
+            normalized_email = payload.email.strip().lower()
+            if normalized_email != current_user.email:
+                existing = await self.users.get_by_email(normalized_email)
+                if existing is not None and existing.id != current_user.id:
+                    raise AppError(
+                        status_code=status.HTTP_409_CONFLICT,
+                        code="EMAIL_ALREADY_EXISTS",
+                        message="An account with this email already exists",
+                    )
+                current_user.email = normalized_email
+
+        if "full_name" in payload.model_fields_set:
+            trimmed = payload.full_name.strip() if payload.full_name else ""
+            current_user.full_name = trimmed if trimmed else None
+
+        await self.db.commit()
+        await self.db.refresh(current_user)
+        return UserResponse.model_validate(current_user)
+
+    async def change_password(
+        self,
+        current_user: User,
+        payload: ChangePasswordRequest,
+    ) -> None:
+        if not verify_password(payload.current_password, current_user.hashed_password):
+            raise AppError(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                code="INVALID_CURRENT_PASSWORD",
+                message="Current password is incorrect",
+            )
+        current_user.hashed_password = hash_password(payload.new_password)
+        await self.refresh_tokens.revoke_all_for_user(current_user.id)
+        await self.db.commit()
+
     async def _issue_tokens(self, user: User) -> TokenPairResponse:
-        access_token = create_access_token(user_id=user.id, role=user.role)
+        access_token = create_access_token(
+            user_id=user.id,
+            role=user.role,
+            hashed_password=user.hashed_password,
+        )
         raw_refresh = generate_refresh_token()
         refresh_record = RefreshToken(
             user_id=user.id,

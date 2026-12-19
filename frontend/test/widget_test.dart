@@ -10,6 +10,8 @@ import 'package:ironcraft/features/auth/auth_models.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:ironcraft/features/auth/auth_repository.dart';
 import 'package:ironcraft/features/auth/reset_password_screen.dart';
+import 'package:ironcraft/features/dashboard/dashboard_models.dart';
+import 'package:ironcraft/features/dashboard/dashboard_repository.dart';
 import 'package:ironcraft/features/exercises/exercise_catalog_screen.dart';
 import 'package:ironcraft/features/exercises/exercise_models.dart';
 import 'package:ironcraft/features/exercises/exercise_provider.dart';
@@ -43,7 +45,9 @@ class _MemoryTokenStorage implements TokenStorage {
 class _FakeAuthRepository implements AuthRepository {
   _FakeAuthRepository(this.user);
 
-  final AuthUser user;
+  AuthUser user;
+  bool logoutCalled = false;
+  int passwordChanges = 0;
 
   @override
   Future<AuthResult> login({
@@ -89,6 +93,38 @@ class _FakeAuthRepository implements AuthRepository {
     required String token,
     required String newPassword,
   }) async {}
+
+  @override
+  Future<AuthUser> updateProfile({
+    String? fullName,
+    String? email,
+  }) async {
+    user = AuthUser(
+      id: user.id,
+      email: (email != null && email.trim().isNotEmpty)
+          ? email.trim()
+          : user.email,
+      fullName: (fullName != null && fullName.trim().isNotEmpty)
+          ? fullName.trim()
+          : null,
+      role: user.role,
+      isActive: user.isActive,
+    );
+    return user;
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    passwordChanges++;
+  }
+
+  @override
+  Future<void> logout({String? refreshToken}) async {
+    logoutCalled = true;
+  }
 }
 
 const _sampleUser = AuthUser(
@@ -391,11 +427,18 @@ void main() {
           tokenStorageProvider.overrideWithValue(storage),
           authRepositoryProvider
               .overrideWithValue(_FakeAuthRepository(_sampleUser)),
+          dashboardRepositoryProvider.overrideWithValue(
+            _FakeDashboardRepository(const DashboardSummaryModel()),
+          ),
           exercisesProvider.overrideWith((ref) async => sampleExercises),
         ],
         child: const IronCraftApp(),
       ),
     );
+    await tester.pumpAndSettle();
+
+    // Authenticated user lands on Home -> tap Exercises in mobile bottom nav
+    await tester.tap(find.byKey(const Key('mobile_nav_exercises')));
     await tester.pumpAndSettle();
 
     expect(find.text(AppStrings.catalogTitle), findsOneWidget);
@@ -460,6 +503,9 @@ void main() {
           tokenStorageProvider.overrideWithValue(storage),
           authRepositoryProvider
               .overrideWithValue(_FakeAuthRepository(_sampleUser)),
+          dashboardRepositoryProvider.overrideWithValue(
+            _FakeDashboardRepository(const DashboardSummaryModel()),
+          ),
           exercisesProvider.overrideWith((ref) async => const []),
         ],
         child: const IronCraftApp(),
@@ -543,6 +589,9 @@ void main() {
           tokenStorageProvider.overrideWithValue(storage),
           authRepositoryProvider
               .overrideWithValue(_FakeAuthRepository(_sampleUser)),
+          dashboardRepositoryProvider.overrideWithValue(
+            _FakeDashboardRepository(const DashboardSummaryModel()),
+          ),
           exercisesProvider.overrideWith((ref) async => const [
                 Exercise(
                   id: 'ex-2',
@@ -802,6 +851,9 @@ void main() {
           tokenStorageProvider.overrideWithValue(storage),
           authRepositoryProvider
               .overrideWithValue(_FakeAuthRepository(_sampleUser)),
+          dashboardRepositoryProvider.overrideWithValue(
+            _FakeDashboardRepository(const DashboardSummaryModel()),
+          ),
           exercisesProvider.overrideWith((ref) async => const []),
           routineRepositoryProvider.overrideWithValue(fakeRoutineRepo),
           routinesProvider.overrideWith((ref) async => [sampleRoutine]),
@@ -931,6 +983,160 @@ void main() {
     );
     expect(tabataBlock.maxTotalSets, 8);
     expect(tabataBlock.remainingSets, 8);
+  });
+
+  testWidgets('Home screen renders quick access, top exercises ranking, and recent routines with start CTA',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final storage = _MemoryTokenStorage();
+    await storage.write(
+      const StoredSessionTokens(
+        accessToken: 'access',
+        refreshToken: 'refresh',
+      ),
+    );
+
+    const summary = DashboardSummaryModel(
+      topExercises: [
+        TopExerciseItem(
+          exerciseId: 'ex-1',
+          slug: 'barbell-bench-press',
+          name: 'Barbell Bench Press',
+          muscleGroup: 'chest',
+          equipment: 'barbell',
+          sessionsCount: 5,
+          completedSetsCount: 18,
+        ),
+        TopExerciseItem(
+          exerciseId: 'ex-2',
+          slug: 'pull-up',
+          name: 'Pull-Up',
+          muscleGroup: 'back',
+          equipment: 'pull_up_bar',
+          sessionsCount: 3,
+          completedSetsCount: 9,
+        ),
+      ],
+      recentRoutines: [
+        RoutineModel(
+          id: 'r-1',
+          userId: 'user-1',
+          name: 'Upper Power & Conditioning',
+          blocks: [],
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          authRepositoryProvider
+              .overrideWithValue(_FakeAuthRepository(_sampleUser)),
+          exercisesProvider.overrideWith((ref) async => const []),
+          dashboardRepositoryProvider
+              .overrideWithValue(_FakeDashboardRepository(summary)),
+          routinesProvider.overrideWith((ref) async => summary.recentRoutines),
+          routineDetailProvider
+              .overrideWith((ref, id) async => summary.recentRoutines.first),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Lands directly on Home when authenticated!
+    expect(find.byKey(const Key('quick_access_exercises')), findsOneWidget);
+    expect(find.byKey(const Key('quick_access_routines')), findsOneWidget);
+    expect(find.byKey(const Key('quick_access_sessions')), findsOneWidget);
+    expect(find.byKey(const Key('home_top_exercises_card')), findsOneWidget);
+    expect(find.text('Barbell Bench Press'), findsOneWidget);
+    expect(find.text('5 SESSIONS'), findsOneWidget);
+    expect(find.text('18 SETS'), findsOneWidget);
+    expect(find.byKey(const Key('home_recent_routines_card')), findsOneWidget);
+    expect(find.byKey(const Key('home_start_routine_r-1')), findsOneWidget);
+
+    // Quick access navigates to Routines
+    await tester.tap(find.byKey(const Key('quick_access_routines')));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.routinesTitle), findsOneWidget);
+  });
+
+  testWidgets('Profile screen shows header, updates account details, changes password, and logs out to login',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 1200);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final storage = _MemoryTokenStorage();
+    await storage.write(
+      const StoredSessionTokens(
+        accessToken: 'access',
+        refreshToken: 'refresh-token-xyz-12345',
+      ),
+    );
+    final fakeAuthRepo = _FakeAuthRepository(_sampleUser);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          authRepositoryProvider.overrideWithValue(fakeAuthRepo),
+          dashboardRepositoryProvider.overrideWithValue(
+            _FakeDashboardRepository(const DashboardSummaryModel()),
+          ),
+          exercisesProvider.overrideWith((ref) async => const []),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Navigate to Profile via top-right profile icon
+    await tester.tap(find.byKey(const Key('navbar_profile_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('profile_header_card')), findsOneWidget);
+    expect(find.text('AR'), findsOneWidget);
+    expect(find.text('USER'), findsOneWidget);
+    expect(find.text('alex@example.com'), findsNWidgets(2));
+
+    // Update name and save
+    await tester.enterText(
+      find.byKey(const Key('profile_name_field')),
+      'Alex Pro',
+    );
+    await tester.tap(find.byKey(const Key('profile_save_button')));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.profileUpdatedMessage), findsOneWidget);
+    expect(find.text('AP'), findsOneWidget);
+
+    // Change password -> immediately revokes session, clears storage, redirects to /login
+    await tester.enterText(
+      find.byKey(const Key('profile_current_password_field')),
+      'old-pass-123',
+    );
+    await tester.enterText(
+      find.byKey(const Key('profile_new_password_field')),
+      'new-pass-456',
+    );
+    await tester.enterText(
+      find.byKey(const Key('profile_confirm_password_field')),
+      'new-pass-456',
+    );
+    await tester.ensureVisible(
+      find.byKey(const Key('profile_change_password_button')),
+    );
+    await tester.tap(find.byKey(const Key('profile_change_password_button')));
+    await tester.pumpAndSettle();
+    expect(fakeAuthRepo.passwordChanges, 1);
+    expect(await storage.read(), isNull);
+    expect(find.text(AppStrings.loginTitle), findsOneWidget);
   });
 }
 
@@ -1077,4 +1283,13 @@ class _FakeWorkoutSessionRepository implements WorkoutSessionRepository {
 
   @override
   Future<void> deleteLog(String sessionId, String logId) async {}
+}
+
+class _FakeDashboardRepository implements DashboardRepository {
+  _FakeDashboardRepository(this.summary);
+
+  final DashboardSummaryModel summary;
+
+  @override
+  Future<DashboardSummaryModel> getSummary() async => summary;
 }

@@ -23,12 +23,22 @@ def verify_password(password: str, hashed_password: str) -> bool:
     return _password_hash.verify(password, hashed_password)
 
 
-def create_access_token(*, user_id: uuid.UUID, role: UserRole) -> str:
+def password_fingerprint(hashed_password: str) -> str:
+    return hashlib.sha256(hashed_password.encode("utf-8")).hexdigest()[:16]
+
+
+def create_access_token(
+    *,
+    user_id: uuid.UUID,
+    role: UserRole,
+    hashed_password: str,
+) -> str:
     now = datetime.now(UTC)
     payload = {
         "sub": str(user_id),
         "role": role.value,
         "type": "access",
+        "pwd": password_fingerprint(hashed_password),
         "iat": now,
         "exp": now + timedelta(minutes=settings.access_token_expire_minutes),
     }

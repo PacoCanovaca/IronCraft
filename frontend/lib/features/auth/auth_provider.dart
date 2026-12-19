@@ -129,7 +129,52 @@ class AuthNotifier extends Notifier<AuthState> {
     }
   }
 
+  Future<String?> updateProfile({
+    String? fullName,
+    String? email,
+  }) async {
+    try {
+      final updated = await ref.read(authRepositoryProvider).updateProfile(
+            fullName: fullName,
+            email: email,
+          );
+      state = state.copyWith(user: updated, clearError: true);
+      return null;
+    } on ApiException catch (err) {
+      return err.message;
+    } catch (_) {
+      return AppStrings.unexpectedError;
+    }
+  }
+
+  Future<String?> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await ref.read(authRepositoryProvider).changePassword(
+            currentPassword: currentPassword,
+            newPassword: newPassword,
+          );
+      // Backend revoked all access & refresh tokens; clear local session too.
+      ref.read(sessionTokensProvider.notifier).clear();
+      await ref.read(tokenStorageProvider).clear();
+      state = const AuthState(status: AuthStatus.unauthenticated);
+      return null;
+    } on ApiException catch (err) {
+      return err.message;
+    } catch (_) {
+      return AppStrings.unexpectedError;
+    }
+  }
+
   Future<void> logout() async {
+    final refreshToken = ref.read(sessionTokensProvider).refreshToken;
+    try {
+      await ref.read(authRepositoryProvider).logout(refreshToken: refreshToken);
+    } catch (_) {
+      // Proceed with local cleanup even if token was already expired or offline.
+    }
     ref.read(sessionTokensProvider.notifier).clear();
     await ref.read(tokenStorageProvider).clear();
     state = const AuthState(status: AuthStatus.unauthenticated);

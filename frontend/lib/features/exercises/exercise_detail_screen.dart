@@ -41,7 +41,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
           ? _ExerciseDetailContent(
               exercise: resolved!,
               tokens: tokens,
-              onBack: () => context.go('/'),
+              onBack: () => context.go('/exercises'),
             )
           : exercisesAsync.when(
               loading: () => const Center(
@@ -56,7 +56,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
                 ),
               ),
               data: (_) => _NotFoundView(
-                onBack: () => context.go('/'),
+                onBack: () => context.go('/exercises'),
                 tokens: tokens,
               ),
             ),

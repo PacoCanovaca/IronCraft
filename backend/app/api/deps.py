@@ -9,10 +9,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.exceptions import AppError
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token, password_fingerprint
 from app.models.user import User, UserRole
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
+from app.services.dashboard_service import DashboardService
 from app.services.exercise_service import ExerciseService
 from app.services.routine_service import RoutineService
 from app.services.workout_session_service import WorkoutSessionService
@@ -36,6 +37,12 @@ def get_workout_session_service(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> WorkoutSessionService:
     return WorkoutSessionService(db)
+
+
+def get_dashboard_service(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> DashboardService:
+    return DashboardService(db)
 
 
 async def get_current_user(
@@ -65,6 +72,12 @@ async def get_current_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             code="UNAUTHORIZED",
             message="User account is unavailable",
+        )
+    if payload.get("pwd") != password_fingerprint(user.hashed_password):
+        raise AppError(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            code="INVALID_TOKEN",
+            message="Session has been revoked due to a password change",
         )
     return user
 
