@@ -9,9 +9,13 @@ from app.models.workout_session import SessionLog, WorkoutSession
 
 
 def _session_load_options():
-    return selectinload(
-        WorkoutSession.logs.and_(SessionLog.deleted_at.is_(None))
-    ).selectinload(SessionLog.exercise)
+    return (
+        selectinload(
+            WorkoutSession.logs.and_(SessionLog.deleted_at.is_(None))
+        ).selectinload(SessionLog.exercise),
+        selectinload(WorkoutSession.client),
+        selectinload(WorkoutSession.group),
+    )
 
 
 class WorkoutSessionRepository:
@@ -25,7 +29,7 @@ class WorkoutSessionRepository:
                 WorkoutSession.user_id == user_id,
                 WorkoutSession.deleted_at.is_(None),
             )
-            .options(_session_load_options())
+            .options(*_session_load_options())
             .order_by(WorkoutSession.started_at.desc())
         )
         result = await self.db.execute(stmt)
@@ -38,7 +42,7 @@ class WorkoutSessionRepository:
                 WorkoutSession.id == session_id,
                 WorkoutSession.deleted_at.is_(None),
             )
-            .options(_session_load_options())
+            .options(*_session_load_options())
         )
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()

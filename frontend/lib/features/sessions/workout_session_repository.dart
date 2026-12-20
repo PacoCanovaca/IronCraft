@@ -27,6 +27,9 @@ class WorkoutSessionRepository {
   Future<WorkoutSessionModel> createSession({
     String? routineId,
     String? name,
+    String sessionMode = 'normal',
+    String? clientId,
+    String? groupId,
     String? status,
     DateTime? startedAt,
     int? durationSeconds,
@@ -39,6 +42,9 @@ class WorkoutSessionRepository {
         data: {
           'routine_id': ?routineId,
           if (name != null && name.trim().isNotEmpty) 'name': name.trim(),
+          'session_mode': sessionMode,
+          'client_id': ?clientId,
+          'group_id': ?groupId,
           'status': ?status,
           if (startedAt != null) 'started_at': startedAt.toUtc().toIso8601String(),
           'duration_seconds': ?durationSeconds,

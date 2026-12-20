@@ -8,6 +8,7 @@ from app.models.base import Base, BaseModelMixin
 
 class UserRole(StrEnum):
     USER = "user"
+    TRAINER = "trainer"
     ADMIN = "admin"
 
 

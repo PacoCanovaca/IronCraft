@@ -9,6 +9,7 @@ import 'package:ironcraft/features/routines/routine_models.dart';
 import 'package:ironcraft/features/routines/routine_provider.dart';
 import 'package:ironcraft/features/routines/routine_repository.dart';
 import 'package:ironcraft/features/routines/widgets/routine_block_editor.dart';
+import 'package:ironcraft/features/sessions/start_workout_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RoutineDetailScreen extends ConsumerStatefulWidget {
@@ -33,7 +34,7 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
   String? _errorBanner;
 
   void _startWorkout(RoutineModel routine) {
-    context.go('/sessions/active/${routine.id}', extra: routine);
+    launchWorkoutForRoutine(context, ref, routine);
   }
 
   void _toggleExpanded(String key) {

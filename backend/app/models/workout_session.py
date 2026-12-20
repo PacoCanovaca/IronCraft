@@ -11,12 +11,19 @@ from app.models.base import Base, BaseModelMixin, utc_now
 
 if TYPE_CHECKING:
     from app.models.exercise import Exercise
+    from app.models.trainer import Client, ClientGroup
 
 
 class WorkoutSessionStatus(StrEnum):
     IN_PROGRESS = "in_progress"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
+
+
+class SessionMode(StrEnum):
+    NORMAL = "normal"
+    PERSONAL_TRAINING = "personal_training"
+    GROUP_TRAINING = "group_training"
 
 
 class WorkoutSession(BaseModelMixin, Base):
@@ -29,6 +36,26 @@ class WorkoutSession(BaseModelMixin, Base):
     )
     routine_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("routines.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
+    session_mode: Mapped[SessionMode] = mapped_column(
+        Enum(
+            SessionMode,
+            name="session_mode",
+            values_callable=lambda enum_cls: [member.value for member in enum_cls],
+        ),
+        default=SessionMode.NORMAL,
+        server_default=SessionMode.NORMAL.value,
+        nullable=False,
+    )
+    client_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("clients.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
+    group_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("client_groups.id", ondelete="SET NULL"),
         index=True,
         nullable=True,
     )
@@ -59,6 +86,8 @@ class WorkoutSession(BaseModelMixin, Base):
         order_by="(SessionLog.order_index, SessionLog.set_number)",
         cascade="all, delete-orphan",
     )
+    client: Mapped["Client | None"] = relationship()
+    group: Mapped["ClientGroup | None"] = relationship()
 
 
 class SessionLog(BaseModelMixin, Base):

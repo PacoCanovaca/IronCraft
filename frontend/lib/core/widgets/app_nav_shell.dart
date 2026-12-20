@@ -6,7 +6,7 @@ import 'package:ironcraft/core/widgets/ironcraft_logo_mark.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum NavSection { home, exercises, routines, sessions, profile }
+enum NavSection { home, exercises, routines, sessions, clients, profile }
 
 class AppNavShell extends ConsumerStatefulWidget {
   const AppNavShell({
@@ -42,6 +42,8 @@ class _AppNavShellState extends ConsumerState<AppNavShell>
       context.go('/routines');
     } else if (section == NavSection.sessions) {
       context.go('/sessions');
+    } else if (section == NavSection.clients) {
+      context.go('/clients');
     } else if (section == NavSection.profile) {
       context.go('/profile');
     }
@@ -52,6 +54,8 @@ class _AppNavShellState extends ConsumerState<AppNavShell>
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final user = ref.watch(authProvider).user;
+    final showClientsNav =
+        user != null && (user.role == 'trainer' || user.role == 'admin');
     final width = MediaQuery.sizeOf(context).width;
 
     final isDesktop = width > 768;
@@ -73,6 +77,7 @@ class _AppNavShellState extends ConsumerState<AppNavShell>
               isTablet: isTablet,
               isMobile: isMobile,
               activeSection: widget.activeSection,
+              showClientsNav: showClientsNav,
               tabletMenuOpen: _tabletMenuOpen,
               userLabel: user?.fullName ?? user?.email,
               tokens: tokens,
@@ -93,6 +98,7 @@ class _AppNavShellState extends ConsumerState<AppNavShell>
                       child: _TabletDropdownMenu(
                         isOpen: _tabletMenuOpen,
                         activeSection: widget.activeSection,
+                        showClientsNav: showClientsNav,
                         tokens: tokens,
                         onSelect: _handleSectionTap,
                       ),
@@ -106,6 +112,7 @@ class _AppNavShellState extends ConsumerState<AppNavShell>
       bottomNavigationBar: isMobile
           ? _MobileBottomNavBar(
               activeSection: widget.activeSection,
+              showClientsNav: showClientsNav,
               tokens: tokens,
               onSelect: _handleSectionTap,
             )
@@ -120,6 +127,7 @@ class _TopNavBar extends StatelessWidget {
     required this.isTablet,
     required this.isMobile,
     required this.activeSection,
+    required this.showClientsNav,
     required this.tabletMenuOpen,
     required this.userLabel,
     required this.tokens,
@@ -133,6 +141,7 @@ class _TopNavBar extends StatelessWidget {
   final bool isTablet;
   final bool isMobile;
   final NavSection activeSection;
+  final bool showClientsNav;
   final bool tabletMenuOpen;
   final String? userLabel;
   final AppThemeTokens tokens;
@@ -298,6 +307,15 @@ class _TopNavBar extends StatelessWidget {
                             active: activeSection == NavSection.sessions,
                             onTap: () => onSectionTap(NavSection.sessions),
                           ),
+                          if (showClientsNav) ...[
+                            const SizedBox(width: 8),
+                            _DesktopNavItem(
+                              itemKey: const Key('nav_item_clients'),
+                              label: AppStrings.navClients,
+                              active: activeSection == NavSection.clients,
+                              onTap: () => onSectionTap(NavSection.clients),
+                            ),
+                          ],
                         ],
                       ),
                     if (isTablet)
@@ -417,12 +435,14 @@ class _TabletDropdownMenu extends StatelessWidget {
   const _TabletDropdownMenu({
     required this.isOpen,
     required this.activeSection,
+    required this.showClientsNav,
     required this.tokens,
     required this.onSelect,
   });
 
   final bool isOpen;
   final NavSection activeSection;
+  final bool showClientsNav;
   final AppThemeTokens tokens;
   final ValueChanged<NavSection> onSelect;
 
@@ -494,6 +514,16 @@ class _TabletDropdownMenu extends StatelessWidget {
                           active: activeSection == NavSection.sessions,
                           onTap: () => onSelect(NavSection.sessions),
                         ),
+                        if (showClientsNav) ...[
+                          const SizedBox(height: 4),
+                          _TabletMenuOption(
+                            optionKey: const Key('tablet_nav_clients'),
+                            icon: Icons.groups_outlined,
+                            label: AppStrings.navClients,
+                            active: activeSection == NavSection.clients,
+                            onTap: () => onSelect(NavSection.clients),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -564,11 +594,13 @@ class _TabletMenuOption extends StatelessWidget {
 class _MobileBottomNavBar extends StatelessWidget {
   const _MobileBottomNavBar({
     required this.activeSection,
+    required this.showClientsNav,
     required this.tokens,
     required this.onSelect,
   });
 
   final NavSection activeSection;
+  final bool showClientsNav;
   final AppThemeTokens tokens;
   final ValueChanged<NavSection> onSelect;
 
@@ -624,6 +656,14 @@ class _MobileBottomNavBar extends StatelessWidget {
                 active: activeSection == NavSection.sessions,
                 onTap: () => onSelect(NavSection.sessions),
               ),
+              if (showClientsNav)
+                _MobileBottomNavItem(
+                  itemKey: const Key('mobile_nav_clients'),
+                  icon: Icons.groups_outlined,
+                  label: AppStrings.navClients,
+                  active: activeSection == NavSection.clients,
+                  onTap: () => onSelect(NavSection.clients),
+                ),
               _MobileBottomNavItem(
                 itemKey: const Key('mobile_nav_profile'),
                 icon: Icons.person_outline_rounded,

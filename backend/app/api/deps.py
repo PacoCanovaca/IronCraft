@@ -16,6 +16,7 @@ from app.services.auth_service import AuthService
 from app.services.dashboard_service import DashboardService
 from app.services.exercise_service import ExerciseService
 from app.services.routine_service import RoutineService
+from app.services.trainer_service import TrainerService
 from app.services.workout_session_service import WorkoutSessionService
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -43,6 +44,12 @@ def get_dashboard_service(
     db: Annotated[AsyncSession, Depends(get_db)],
 ) -> DashboardService:
     return DashboardService(db)
+
+
+def get_trainer_service(
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> TrainerService:
+    return TrainerService(db)
 
 
 async def get_current_user(

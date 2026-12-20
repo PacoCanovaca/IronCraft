@@ -7,6 +7,7 @@ import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:ironcraft/features/dashboard/dashboard_models.dart';
 import 'package:ironcraft/features/dashboard/dashboard_provider.dart';
 import 'package:ironcraft/features/routines/routine_models.dart';
+import 'package:ironcraft/features/sessions/start_workout_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -123,7 +124,7 @@ class HomeScreen extends ConsumerWidget {
                       onOpenRoutine: (r) =>
                           context.go('/routines/${r.id}', extra: r),
                       onStartRoutine: (r) =>
-                          context.go('/sessions/active/${r.id}', extra: r),
+                          launchWorkoutForRoutine(context, ref, r),
                     );
 
                     if (isWide) {

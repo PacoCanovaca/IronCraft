@@ -7,9 +7,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import AppError
 from app.models.base import utc_now
 from app.models.routine import Routine, TimingProtocol
-from app.models.user import User
-from app.models.workout_session import SessionLog, WorkoutSession, WorkoutSessionStatus
+from app.models.user import User, UserRole
+from app.models.workout_session import (
+    SessionLog,
+    SessionMode,
+    WorkoutSession,
+    WorkoutSessionStatus,
+)
 from app.repositories.routine_repository import RoutineRepository
+from app.repositories.trainer_repository import TrainerRepository
 from app.repositories.workout_session_repository import WorkoutSessionRepository
 from app.schemas.workout_session import (
     SessionLogInput,
@@ -26,6 +32,7 @@ class WorkoutSessionService:
         self.db = db
         self.sessions = WorkoutSessionRepository(db)
         self.routines = RoutineRepository(db)
+        self.trainers = TrainerRepository(db)
 
     async def list_sessions(self, current_user: User) -> list[WorkoutSessionResponse]:
         items = await self.sessions.list_by_user(current_user.id)
@@ -44,6 +51,43 @@ class WorkoutSessionService:
         payload: WorkoutSessionCreateRequest,
         current_user: User,
     ) -> WorkoutSessionResponse:
+        if payload.session_mode != SessionMode.NORMAL and current_user.role == UserRole.USER:
+            raise AppError(
+                status_code=status.HTTP_403_FORBIDDEN,
+                code="FORBIDDEN",
+                message="Only trainers can create personal or group training sessions",
+            )
+
+        if payload.session_mode == SessionMode.PERSONAL_TRAINING and payload.client_id is not None:
+            client = await self.trainers.get_client_by_id(payload.client_id)
+            if client is None:
+                raise AppError(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    code="CLIENT_NOT_FOUND",
+                    message="Client not found",
+                )
+            if client.trainer_id != current_user.id and current_user.role != UserRole.ADMIN:
+                raise AppError(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    code="FORBIDDEN",
+                    message="You do not have permission to assign sessions to this client",
+                )
+
+        if payload.session_mode == SessionMode.GROUP_TRAINING and payload.group_id is not None:
+            group = await self.trainers.get_group_by_id(payload.group_id)
+            if group is None:
+                raise AppError(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    code="CLIENT_GROUP_NOT_FOUND",
+                    message="Client group not found",
+                )
+            if group.trainer_id != current_user.id and current_user.role != UserRole.ADMIN:
+                raise AppError(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    code="FORBIDDEN",
+                    message="You do not have permission to assign sessions to this group",
+                )
+
         routine: Routine | None = None
         if payload.routine_id is not None:
             routine = await self.routines.get_by_id(payload.routine_id)
@@ -83,6 +127,9 @@ class WorkoutSessionService:
         session = WorkoutSession(
             user_id=current_user.id,
             routine_id=routine.id if routine is not None else None,
+            session_mode=payload.session_mode,
+            client_id=payload.client_id,
+            group_id=payload.group_id,
             name=session_name,
             status=payload.status,
             started_at=started_at,
@@ -242,7 +289,7 @@ class WorkoutSessionService:
                 code="WORKOUT_SESSION_NOT_FOUND",
                 message="Workout session not found",
             )
-        if session.user_id != current_user.id:
+        if session.user_id != current_user.id and current_user.role != UserRole.ADMIN:
             raise AppError(
                 status_code=status.HTTP_403_FORBIDDEN,
                 code="FORBIDDEN",

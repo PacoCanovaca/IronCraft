@@ -106,6 +106,7 @@ class AuthNotifier extends Notifier<AuthState> {
     required String email,
     required String password,
     String? fullName,
+    String role = 'user',
     required bool rememberMe,
   }) async {
     state = state.copyWith(isSubmitting: true, clearError: true);
@@ -114,6 +115,7 @@ class AuthNotifier extends Notifier<AuthState> {
             email: email,
             password: password,
             fullName: fullName,
+            role: role,
           );
       await _persistSession(result, rememberMe: rememberMe);
       return true;

@@ -20,10 +20,16 @@ class ActiveSessionScreen extends ConsumerStatefulWidget {
     super.key,
     required this.routineId,
     this.initialRoutine,
+    this.sessionMode = 'normal',
+    this.clientId,
+    this.clientName,
   });
 
   final String routineId;
   final RoutineModel? initialRoutine;
+  final String sessionMode;
+  final String? clientId;
+  final String? clientName;
 
   @override
   ConsumerState<ActiveSessionScreen> createState() =>
@@ -482,6 +488,8 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
       await ref.read(workoutSessionRepositoryProvider).createSession(
             routineId: routine.id,
             name: routine.name,
+            sessionMode: widget.sessionMode,
+            clientId: widget.clientId,
             status: 'completed',
             startedAt: _startedAt,
             durationSeconds: _elapsedSeconds,
@@ -651,6 +659,34 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                     letterSpacing: 0.8,
                                   ),
                                 ),
+                                if (widget.sessionMode == 'personal_training' &&
+                                    widget.clientName != null) ...[
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    key: const Key('pt_client_badge'),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: tokens.info.withValues(alpha: 0.16),
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.pill,
+                                      ),
+                                      border: Border.all(
+                                        color:
+                                            tokens.info.withValues(alpha: 0.55),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'PT · ${widget.clientName!.toUpperCase()}',
+                                      style: AppTypography.mono.copyWith(
+                                        fontSize: 10,
+                                        color: tokens.info,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                             const SizedBox(height: 2),

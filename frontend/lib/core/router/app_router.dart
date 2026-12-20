@@ -17,7 +17,11 @@ import 'package:ironcraft/features/routines/routine_detail_screen.dart';
 import 'package:ironcraft/features/routines/routine_models.dart';
 import 'package:ironcraft/features/routines/routines_screen.dart';
 import 'package:ironcraft/features/sessions/active_session_screen.dart';
+import 'package:ironcraft/features/sessions/group_tv_session_screen.dart';
 import 'package:ironcraft/features/sessions/sessions_screen.dart';
+import 'package:ironcraft/features/sessions/start_workout_launcher.dart';
+import 'package:ironcraft/features/trainer/clients_groups_screen.dart';
+import 'package:ironcraft/features/trainer/trainer_models.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -143,10 +147,61 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/sessions/active/:routineId',
         name: 'active-session',
-        builder: (context, state) => ActiveSessionScreen(
-          routineId: state.pathParameters['routineId']!,
-          initialRoutine: state.extra is RoutineModel
-              ? state.extra as RoutineModel
+        builder: (context, state) {
+          final extra = state.extra;
+          if (extra is ActiveSessionLaunchArgs) {
+            return ActiveSessionScreen(
+              routineId: state.pathParameters['routineId']!,
+              initialRoutine: extra.routine,
+              sessionMode: extra.sessionMode,
+              clientId: extra.clientId,
+              clientName: extra.clientName,
+            );
+          }
+          return ActiveSessionScreen(
+            routineId: state.pathParameters['routineId']!,
+            initialRoutine: extra is RoutineModel ? extra : null,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/sessions/tv/:routineId',
+        name: 'group-tv-session',
+        builder: (context, state) {
+          final extra = state.extra;
+          final args = extra is ActiveSessionLaunchArgs ? extra : null;
+          return GroupTvSessionScreen(
+            routineId: state.pathParameters['routineId']!,
+            groupId: args?.groupId ?? '',
+            groupName: args?.groupName,
+            initialRoutine: args?.routine,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/clients',
+        name: 'clients',
+        builder: (context, state) => const ClientsGroupsScreen(),
+      ),
+      GoRoute(
+        path: '/clients/:id',
+        name: 'client-detail',
+        builder: (context, state) => ClientOrGroupDetailScreen(
+          isGroup: false,
+          entityId: state.pathParameters['id']!,
+          initialClient: state.extra is ClientModel
+              ? state.extra as ClientModel
+              : null,
+        ),
+      ),
+      GoRoute(
+        path: '/client-groups/:id',
+        name: 'client-group-detail',
+        builder: (context, state) => ClientOrGroupDetailScreen(
+          isGroup: true,
+          entityId: state.pathParameters['id']!,
+          initialGroup: state.extra is ClientGroupModel
+              ? state.extra as ClientGroupModel
               : null,
         ),
       ),

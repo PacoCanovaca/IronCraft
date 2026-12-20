@@ -93,6 +93,11 @@ class WorkoutSessionModel {
     required this.status,
     required this.startedAt,
     this.routineId,
+    this.sessionMode = 'normal',
+    this.clientId,
+    this.groupId,
+    this.clientName,
+    this.groupName,
     this.completedAt,
     this.durationSeconds,
     this.notes,
@@ -102,6 +107,11 @@ class WorkoutSessionModel {
   final String id;
   final String userId;
   final String? routineId;
+  final String sessionMode;
+  final String? clientId;
+  final String? groupId;
+  final String? clientName;
+  final String? groupName;
   final String name;
   final String status;
   final DateTime startedAt;
@@ -124,6 +134,11 @@ class WorkoutSessionModel {
       id: id,
       userId: userId,
       routineId: routineId,
+      sessionMode: sessionMode,
+      clientId: clientId,
+      groupId: groupId,
+      clientName: clientName,
+      groupName: groupName,
       name: name ?? this.name,
       status: status ?? this.status,
       startedAt: startedAt,
@@ -136,10 +151,17 @@ class WorkoutSessionModel {
 
   factory WorkoutSessionModel.fromJson(Map<String, dynamic> json) {
     final rawLogs = (json['logs'] as List<dynamic>?) ?? const [];
+    final clientMap = json['client'] as Map<String, dynamic>?;
+    final groupMap = json['group'] as Map<String, dynamic>?;
     return WorkoutSessionModel(
       id: json['id'] as String,
       userId: json['user_id'] as String,
       routineId: json['routine_id'] as String?,
+      sessionMode: (json['session_mode'] as String?) ?? 'normal',
+      clientId: json['client_id'] as String?,
+      groupId: json['group_id'] as String?,
+      clientName: clientMap?['name'] as String?,
+      groupName: groupMap?['name'] as String?,
       name: json['name'] as String,
       status: json['status'] as String,
       startedAt: DateTime.parse(json['started_at'] as String),

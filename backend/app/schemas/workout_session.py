@@ -4,8 +4,9 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from app.models.workout_session import WorkoutSessionStatus
+from app.models.workout_session import SessionMode, WorkoutSessionStatus
 from app.schemas.routine import ExerciseSummaryResponse
+from app.schemas.trainer import ClientGroupSummaryResponse, ClientSummaryResponse
 
 
 class SessionLogInput(BaseModel):
@@ -33,6 +34,9 @@ class SessionLogUpdateRequest(BaseModel):
 class WorkoutSessionCreateRequest(BaseModel):
     routine_id: uuid.UUID | None = None
     name: str | None = Field(default=None, min_length=1, max_length=120)
+    session_mode: SessionMode = SessionMode.NORMAL
+    client_id: uuid.UUID | None = None
+    group_id: uuid.UUID | None = None
     status: WorkoutSessionStatus = WorkoutSessionStatus.IN_PROGRESS
     started_at: datetime | None = None
     duration_seconds: int | None = Field(default=None, ge=0, le=86400)
@@ -40,9 +44,24 @@ class WorkoutSessionCreateRequest(BaseModel):
     logs: list[SessionLogInput] | None = None
 
     @model_validator(mode="after")
-    def require_name_or_routine(self) -> "WorkoutSessionCreateRequest":
+    def validate_session_request(self) -> "WorkoutSessionCreateRequest":
         if self.routine_id is None and (self.name is None or not self.name.strip()):
             raise ValueError("Either routine_id or name must be provided")
+        if self.session_mode == SessionMode.NORMAL:
+            if self.client_id is not None or self.group_id is not None:
+                raise ValueError(
+                    "client_id and group_id must not be set when session_mode is normal"
+                )
+        elif self.session_mode == SessionMode.PERSONAL_TRAINING:
+            if self.client_id is None:
+                raise ValueError("client_id is required when session_mode is personal_training")
+            if self.group_id is not None:
+                raise ValueError("group_id must not be set when session_mode is personal_training")
+        elif self.session_mode == SessionMode.GROUP_TRAINING:
+            if self.group_id is None:
+                raise ValueError("group_id is required when session_mode is group_training")
+            if self.client_id is not None:
+                raise ValueError("client_id must not be set when session_mode is group_training")
         return self
 
 
@@ -79,6 +98,11 @@ class WorkoutSessionResponse(BaseModel):
     id: uuid.UUID
     user_id: uuid.UUID
     routine_id: uuid.UUID | None
+    session_mode: SessionMode
+    client_id: uuid.UUID | None = None
+    group_id: uuid.UUID | None = None
+    client: ClientSummaryResponse | None = None
+    group: ClientGroupSummaryResponse | None = None
     name: str
     status: WorkoutSessionStatus
     started_at: datetime

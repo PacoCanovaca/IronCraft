@@ -9,13 +9,22 @@ from app.models.routine import (
     TimingProtocol,
     WorkoutBlock,
 )
+from app.models.trainer import Client, ClientGroup, ClientGroupMember
 from app.models.user import User, UserRole
-from app.models.workout_session import SessionLog, WorkoutSession, WorkoutSessionStatus
+from app.models.workout_session import (
+    SessionLog,
+    SessionMode,
+    WorkoutSession,
+    WorkoutSessionStatus,
+)
 
 __all__ = [
     "Base",
     "BaseModelMixin",
     "BlockExercise",
+    "Client",
+    "ClientGroup",
+    "ClientGroupMember",
     "EquipmentType",
     "Exercise",
     "ExerciseType",
@@ -25,6 +34,7 @@ __all__ = [
     "RefreshToken",
     "Routine",
     "SessionLog",
+    "SessionMode",
     "TimingProtocol",
     "User",
     "UserRole",

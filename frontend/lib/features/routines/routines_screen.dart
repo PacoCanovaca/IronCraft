@@ -7,6 +7,7 @@ import 'package:ironcraft/features/dashboard/dashboard_provider.dart';
 import 'package:ironcraft/features/routines/routine_models.dart';
 import 'package:ironcraft/features/routines/routine_provider.dart';
 import 'package:ironcraft/features/routines/routine_repository.dart';
+import 'package:ironcraft/features/sessions/start_workout_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 int routinesCrossAxisCount(double width) {
@@ -20,9 +21,10 @@ class RoutinesScreen extends ConsumerWidget {
 
   void _startRoutine(
     BuildContext context,
+    WidgetRef ref,
     RoutineModel routine,
   ) {
-    context.go('/sessions/active/${routine.id}', extra: routine);
+    launchWorkoutForRoutine(context, ref, routine);
   }
 
   Future<void> _confirmAndDelete(
@@ -322,6 +324,7 @@ class RoutinesScreen extends ConsumerWidget {
                                     ),
                                     onStart: () => _startRoutine(
                                       context,
+                                      ref,
                                       routine,
                                     ),
                                     onDelete: () => _confirmAndDelete(

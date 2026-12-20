@@ -22,6 +22,9 @@ import 'package:ironcraft/features/routines/routine_repository.dart';
 import 'package:ironcraft/features/sessions/workout_session_models.dart';
 import 'package:ironcraft/features/sessions/workout_session_provider.dart';
 import 'package:ironcraft/features/sessions/workout_session_repository.dart';
+import 'package:ironcraft/features/trainer/trainer_models.dart';
+import 'package:ironcraft/features/trainer/trainer_provider.dart';
+import 'package:ironcraft/features/trainer/trainer_repository.dart';
 import 'package:ironcraft/main.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,6 +51,7 @@ class _FakeAuthRepository implements AuthRepository {
   AuthUser user;
   bool logoutCalled = false;
   int passwordChanges = 0;
+  String? lastRegisteredRole;
 
   @override
   Future<AuthResult> login({
@@ -69,7 +73,16 @@ class _FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
     String? fullName,
+    String role = 'user',
   }) async {
+    lastRegisteredRole = role;
+    user = AuthUser(
+      id: user.id,
+      email: email,
+      fullName: fullName,
+      role: role,
+      isActive: true,
+    );
     return AuthResult(
       user: user,
       tokens: const TokenPair(
@@ -1138,6 +1151,342 @@ void main() {
     expect(await storage.read(), isNull);
     expect(find.text(AppStrings.loginTitle), findsOneWidget);
   });
+
+  testWidgets(
+      'trainer sees Clients & Groups CRUD, 3-mode workout launcher, TV mode, and trainer session filters',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const trainerUser = AuthUser(
+      id: 'trainer-1',
+      email: 'coach@example.com',
+      fullName: 'Coach Sam',
+      role: 'trainer',
+      isActive: true,
+    );
+
+    final storage = _MemoryTokenStorage();
+    await storage.write(
+      const StoredSessionTokens(accessToken: 'access', refreshToken: 'refresh'),
+    );
+
+    const sampleRoutine = RoutineModel(
+      id: 'r-tv',
+      userId: 'trainer-1',
+      name: 'Bootcamp HIIT',
+      blocks: [
+        WorkoutBlockModel(
+          id: 'b-tab',
+          orderIndex: 0,
+          name: 'Tabata Round',
+          groupingType: 'circuit',
+          timingProtocol: 'tabata',
+          timingConfig: {'work_seconds': 20, 'rest_seconds': 10, 'rounds': 2},
+          exercises: [
+            BlockExerciseModel(
+              id: 'be-1',
+              exerciseId: 'ex-1',
+              orderIndex: 0,
+              sets: 2,
+              reps: 15,
+              exercise: RoutineExerciseSummary(
+                id: 'ex-1',
+                slug: 'kettlebell-swing',
+                name: 'Kettlebell Swing',
+                muscleGroup: 'full_body',
+                equipment: 'kettlebell',
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final fakeTrainerRepo = _FakeTrainerRepository();
+    final fakeSessionRepo = _FakeWorkoutSessionRepository();
+    final fakeRoutineRepo = _FakeRoutineRepository(sampleRoutine);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          authRepositoryProvider
+              .overrideWithValue(_FakeAuthRepository(trainerUser)),
+          dashboardRepositoryProvider.overrideWithValue(
+            _FakeDashboardRepository(
+              const DashboardSummaryModel(recentRoutines: [sampleRoutine]),
+            ),
+          ),
+          trainerRepositoryProvider.overrideWithValue(fakeTrainerRepo),
+          clientsProvider.overrideWith((ref) async => fakeTrainerRepo.clients),
+          clientGroupsProvider
+              .overrideWith((ref) async => fakeTrainerRepo.groups),
+          routineRepositoryProvider.overrideWithValue(fakeRoutineRepo),
+          routinesProvider.overrideWith((ref) async => [sampleRoutine]),
+          routineDetailProvider.overrideWith((ref, id) async => sampleRoutine),
+          workoutSessionRepositoryProvider.overrideWithValue(fakeSessionRepo),
+          workoutSessionsProvider
+              .overrideWith((ref) async => fakeSessionRepo.sessions),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Trainer sees Clients link in NavBar
+    expect(find.byKey(const Key('nav_item_clients')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('nav_item_clients')));
+    await tester.pumpAndSettle();
+
+    // Create a Client
+    await tester.tap(find.byKey(const Key('new_client_button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('client_name_field')),
+      'Maria Lopez',
+    );
+    await tester.tap(find.byKey(const Key('save_client_button')));
+    await tester.pumpAndSettle();
+    expect(fakeTrainerRepo.clients.length, 1);
+
+    // Switch to Groups tab and create a Group
+    await tester.tap(find.byKey(const Key('tab_groups')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('new_group_button')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('group_name_field')),
+      'Morning Crew',
+    );
+    await tester.tap(find.byKey(const Key('save_group_button')));
+    await tester.pumpAndSettle();
+    expect(fakeTrainerRepo.groups.length, 1);
+
+    // Go to Routines and click Start -> 3-mode selector dialog opens
+    await tester.tap(find.byKey(const Key('nav_item_routines')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('start_routine_r-tv')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('start_workout_mode_dialog')), findsOneWidget);
+
+    // Select Group Training (TV Mode) & launch
+    await tester.tap(find.byKey(const Key('mode_option_group_training')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_start_mode_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.byKey(const Key('group_tv_session_screen')), findsOneWidget);
+    expect(find.byKey(const Key('tv_giant_timer')), findsOneWidget);
+    expect(find.byKey(const Key('tv_current_exercise_name')), findsOneWidget);
+    expect(find.text('Kettlebell Swing'), findsOneWidget);
+
+    // Finish TV session -> lands on SessionsScreen with trainer filters
+    await tester.tap(find.byKey(const Key('tv_finish_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_tv_finish_button')));
+    await tester.pumpAndSettle();
+
+    expect(fakeSessionRepo.sessions.length, 1);
+    expect(fakeSessionRepo.sessions.first.sessionMode, 'group_training');
+    expect(find.byKey(const Key('trainer_session_filters')), findsOneWidget);
+    expect(find.byKey(const Key('session_filter_groups')), findsOneWidget);
+  });
+
+  testWidgets('register screen sends selected trainer role on signup',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final fakeAuthRepo = _FakeAuthRepository(
+      const AuthUser(
+        id: 'u-new',
+        email: 'coach@ironcraft.app',
+        fullName: 'Coach Sam',
+        role: 'user',
+        isActive: true,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(_MemoryTokenStorage()),
+          authRepositoryProvider.overrideWithValue(fakeAuthRepo),
+          dashboardRepositoryProvider.overrideWithValue(
+            _FakeDashboardRepository(
+              const DashboardSummaryModel(topExercises: [], recentRoutines: []),
+            ),
+          ),
+          healthProvider.overrideWith(
+            (ref) async => const HealthStatus(
+              status: 'ok',
+              environment: 'test',
+            ),
+          ),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('go_to_register_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('register_role_user')), findsOneWidget);
+    expect(find.byKey(const Key('register_role_trainer')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('register_role_trainer')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('register_name_field')),
+      'Coach Sam',
+    );
+    await tester.enterText(
+      find.byKey(const Key('register_email_field')),
+      'coach@ironcraft.app',
+    );
+    await tester.enterText(
+      find.byKey(const Key('register_password_field')),
+      'strong-pass-123',
+    );
+    await tester.enterText(
+      find.byKey(const Key('register_confirm_password_field')),
+      'strong-pass-123',
+    );
+    await tester.tap(find.byKey(const Key('register_submit_button')));
+    await tester.pumpAndSettle();
+
+    expect(fakeAuthRepo.lastRegisteredRole, 'trainer');
+    expect(find.byKey(const Key('nav_item_clients')), findsOneWidget);
+  });
+
+  testWidgets(
+      'switching user after logout refreshes dashboard summary without stale data',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const userA = AuthUser(
+      id: 'user-a',
+      email: 'a@ironcraft.app',
+      fullName: 'User A',
+      role: 'user',
+      isActive: true,
+    );
+    const userB = AuthUser(
+      id: 'user-b',
+      email: 'b@ironcraft.app',
+      fullName: 'User B',
+      role: 'user',
+      isActive: true,
+    );
+
+    final fakeAuthRepo = _FakeAuthRepository(userA);
+    final fakeDashboardRepo = _FakeDashboardRepository(
+      const DashboardSummaryModel(
+        topExercises: [
+          TopExerciseItem(
+            exerciseId: 'ex-a',
+            slug: 'user-a-bench',
+            name: 'User A Bench',
+            muscleGroup: 'chest',
+            equipment: 'barbell',
+            sessionsCount: 5,
+            completedSetsCount: 15,
+          ),
+        ],
+        recentRoutines: [
+          RoutineModel(
+            id: 'r-a',
+            userId: 'user-a',
+            name: 'User A Routine',
+            blocks: [],
+          ),
+        ],
+      ),
+    );
+    final storage = _MemoryTokenStorage();
+    await storage.write(
+      const StoredSessionTokens(
+        accessToken: 'access-a',
+        refreshToken: 'refresh-a',
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          authRepositoryProvider.overrideWithValue(fakeAuthRepo),
+          dashboardRepositoryProvider.overrideWithValue(fakeDashboardRepo),
+          healthProvider.overrideWith(
+            (ref) async => const HealthStatus(
+              status: 'ok',
+              environment: 'test',
+            ),
+          ),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('User A Bench'), findsOneWidget);
+    expect(find.text('User A Routine'), findsOneWidget);
+
+    // Log out User A
+    await tester.tap(find.byKey(const Key('sign_out_button')));
+    await tester.pumpAndSettle();
+
+    // Switch backend data to User B and log in
+    fakeAuthRepo.user = userB;
+    fakeDashboardRepo.summary = const DashboardSummaryModel(
+      topExercises: [
+        TopExerciseItem(
+          exerciseId: 'ex-b',
+          slug: 'user-b-squat',
+          name: 'User B Squat',
+          muscleGroup: 'legs',
+          equipment: 'barbell',
+          sessionsCount: 2,
+          completedSetsCount: 6,
+        ),
+      ],
+      recentRoutines: [
+        RoutineModel(
+          id: 'r-b',
+          userId: 'user-b',
+          name: 'User B Routine',
+          blocks: [],
+        ),
+      ],
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('login_email_field')),
+      'b@ironcraft.app',
+    );
+    await tester.enterText(
+      find.byKey(const Key('login_password_field')),
+      'password-123',
+    );
+    await tester.tap(find.byKey(const Key('login_submit_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('User A Bench'), findsNothing);
+    expect(find.text('User A Routine'), findsNothing);
+    expect(find.text('User B Squat'), findsOneWidget);
+    expect(find.text('User B Routine'), findsOneWidget);
+  });
 }
 
 class _FakeRoutineRepository implements RoutineRepository {
@@ -1206,6 +1555,9 @@ class _FakeWorkoutSessionRepository implements WorkoutSessionRepository {
   Future<WorkoutSessionModel> createSession({
     String? routineId,
     String? name,
+    String sessionMode = 'normal',
+    String? clientId,
+    String? groupId,
     String? status,
     DateTime? startedAt,
     int? durationSeconds,
@@ -1233,6 +1585,9 @@ class _FakeWorkoutSessionRepository implements WorkoutSessionRepository {
       id: id,
       userId: 'user-1',
       routineId: routineId,
+      sessionMode: sessionMode,
+      clientId: clientId,
+      groupId: groupId,
       name: name ?? 'Workout Session',
       status: status ?? 'completed',
       startedAt: startedAt ?? DateTime.now().toUtc(),
@@ -1288,8 +1643,104 @@ class _FakeWorkoutSessionRepository implements WorkoutSessionRepository {
 class _FakeDashboardRepository implements DashboardRepository {
   _FakeDashboardRepository(this.summary);
 
-  final DashboardSummaryModel summary;
+  DashboardSummaryModel summary;
 
   @override
   Future<DashboardSummaryModel> getSummary() async => summary;
+}
+
+class _FakeTrainerRepository implements TrainerRepository {
+  final List<ClientModel> clients = [];
+  final List<ClientGroupModel> groups = [];
+  int _seq = 0;
+
+  @override
+  Future<List<ClientModel>> listClients() async => List.of(clients);
+
+  @override
+  Future<ClientModel> createClient({
+    required String name,
+    String? email,
+    String? notes,
+  }) async {
+    final c = ClientModel(
+      id: 'c-${++_seq}',
+      trainerId: 'trainer-1',
+      name: name,
+      email: email,
+      notes: notes,
+    );
+    clients.add(c);
+    return c;
+  }
+
+  @override
+  Future<ClientModel> updateClient(
+    String id, {
+    required String name,
+    String? email,
+    String? notes,
+  }) async {
+    final idx = clients.indexWhere((c) => c.id == id);
+    final updated = ClientModel(
+      id: id,
+      trainerId: 'trainer-1',
+      name: name,
+      email: email,
+      notes: notes,
+    );
+    if (idx >= 0) clients[idx] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> deleteClient(String id) async {
+    clients.removeWhere((c) => c.id == id);
+  }
+
+  @override
+  Future<List<ClientGroupModel>> listGroups() async => List.of(groups);
+
+  @override
+  Future<ClientGroupModel> createGroup({
+    required String name,
+    String? description,
+    List<String> clientIds = const [],
+  }) async {
+    final members = clients.where((c) => clientIds.contains(c.id)).toList();
+    final g = ClientGroupModel(
+      id: 'g-${++_seq}',
+      trainerId: 'trainer-1',
+      name: name,
+      description: description,
+      clients: members,
+    );
+    groups.add(g);
+    return g;
+  }
+
+  @override
+  Future<ClientGroupModel> updateGroup(
+    String id, {
+    required String name,
+    String? description,
+    required List<String> clientIds,
+  }) async {
+    final members = clients.where((c) => clientIds.contains(c.id)).toList();
+    final idx = groups.indexWhere((g) => g.id == id);
+    final updated = ClientGroupModel(
+      id: id,
+      trainerId: 'trainer-1',
+      name: name,
+      description: description,
+      clients: members,
+    );
+    if (idx >= 0) groups[idx] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> deleteGroup(String id) async {
+    groups.removeWhere((g) => g.id == id);
+  }
 }

@@ -14,6 +14,7 @@ class AuthRepository {
     required String email,
     required String password,
     String? fullName,
+    String role = 'user',
   }) async {
     return _guard(() async {
       final response = await _dio.post<Map<String, dynamic>>(
@@ -23,6 +24,7 @@ class AuthRepository {
           'password': password,
           if (fullName != null && fullName.trim().isNotEmpty)
             'full_name': fullName.trim(),
+          'role': role,
         },
       );
       return AuthResult.fromJson(

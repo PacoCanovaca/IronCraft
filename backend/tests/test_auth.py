@@ -245,3 +245,39 @@ def test_forgot_and_reset_password_flow() -> None:
         assert new_login.status_code == 200
 
     asyncio.run(_run_with_client(_scenario))
+
+
+def test_register_allows_trainer_role_and_rejects_admin() -> None:
+    async def _scenario(
+        client: httpx.AsyncClient,
+        session_maker: async_sessionmaker[AsyncSession],
+        created_emails: list[str],
+    ) -> None:
+        del session_maker
+        trainer_email = f"coach-{uuid.uuid4().hex[:8]}@example.com"
+        admin_email = f"admin-{uuid.uuid4().hex[:8]}@example.com"
+        created_emails.extend([trainer_email, admin_email])
+
+        trainer_reg = await client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": trainer_email,
+                "password": "strong-password-123",
+                "full_name": "Coach Sam",
+                "role": "trainer",
+            },
+        )
+        assert trainer_reg.status_code == 201
+        assert trainer_reg.json()["data"]["user"]["role"] == "trainer"
+
+        admin_reg = await client.post(
+            "/api/v1/auth/register",
+            json={
+                "email": admin_email,
+                "password": "strong-password-123",
+                "role": "admin",
+            },
+        )
+        assert admin_reg.status_code == 422
+
+    asyncio.run(_run_with_client(_scenario))

@@ -15,7 +15,7 @@ from app.core.security import (
 )
 from app.models.password_reset_token import PasswordResetToken
 from app.models.refresh_token import RefreshToken
-from app.models.user import User, UserRole
+from app.models.user import User
 from app.repositories.password_reset_token_repository import PasswordResetTokenRepository
 from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.repositories.user_repository import UserRepository
@@ -53,7 +53,7 @@ class AuthService:
             email=email,
             hashed_password=hash_password(payload.password),
             full_name=payload.full_name.strip() if payload.full_name else None,
-            role=UserRole.USER,
+            role=payload.role,
             is_active=True,
         )
         user = await self.users.create(user)

@@ -19,6 +19,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  String _selectedRole = 'user';
   bool _rememberMe = true;
   bool _obscurePassword = true;
   bool _obscureConfirm = true;
@@ -44,6 +45,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           fullName: _nameController.text,
           email: _emailController.text,
           password: _passwordController.text,
+          role: _selectedRole,
           rememberMe: _rememberMe,
         );
   }
@@ -89,6 +91,43 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 AuthErrorBanner(message: authState.errorMessage!),
                 const SizedBox(height: AppSpacing.md),
               ],
+              Text(
+                AppStrings.accountTypeLabel,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Row(
+                children: [
+                  Expanded(
+                    child: _AccountRoleCard(
+                      key: const Key('register_role_user'),
+                      semanticsId: 'register-role-user',
+                      icon: Icons.person_outline_rounded,
+                      title: AppStrings.userAccountLabel,
+                      subtitle: AppStrings.userAccountHint,
+                      selected: _selectedRole == 'user',
+                      enabled: !authState.isSubmitting,
+                      onTap: () => setState(() => _selectedRole = 'user'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: _AccountRoleCard(
+                      key: const Key('register_role_trainer'),
+                      semanticsId: 'register-role-trainer',
+                      icon: Icons.groups_2_outlined,
+                      title: AppStrings.trainerAccountLabel,
+                      subtitle: AppStrings.trainerAccountHint,
+                      selected: _selectedRole == 'trainer',
+                      enabled: !authState.isSubmitting,
+                      onTap: () => setState(() => _selectedRole = 'trainer'),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.md),
               Semantics(
                 identifier: 'register-name-field',
                 child: TextFormField(
@@ -237,6 +276,97 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountRoleCard extends StatelessWidget {
+  const _AccountRoleCard({
+    super.key,
+    required this.semanticsId,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  final String semanticsId;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      identifier: semanticsId,
+      button: true,
+      selected: selected,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: enabled ? onTap : null,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+              vertical: AppSpacing.sm + 2,
+            ),
+            decoration: BoxDecoration(
+              color: selected
+                  ? AppColors.brand.withValues(alpha: 0.12)
+                  : AppColors.card,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                color: selected ? AppColors.brand : AppColors.border,
+                width: selected ? 1.5 : 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  icon,
+                  size: 20,
+                  color: selected ? AppColors.brand : AppColors.textSecondary,
+                ),
+                const SizedBox(width: AppSpacing.xs + 2),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: selected
+                              ? AppColors.brand
+                              : AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

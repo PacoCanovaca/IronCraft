@@ -2,9 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
+import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:ironcraft/features/sessions/workout_session_models.dart';
 import 'package:ironcraft/features/sessions/workout_session_provider.dart';
+import 'package:ironcraft/features/trainer/trainer_provider.dart';
 import 'package:material_ui/material_ui.dart';
+
+enum _SessionFilterMode { all, personal, clients, groups }
 
 class SessionsScreen extends ConsumerStatefulWidget {
   const SessionsScreen({super.key});
@@ -15,6 +19,9 @@ class SessionsScreen extends ConsumerStatefulWidget {
 
 class _SessionsScreenState extends ConsumerState<SessionsScreen> {
   final Set<String> _expandedIds = <String>{};
+  _SessionFilterMode _filterMode = _SessionFilterMode.all;
+  String? _selectedClientId;
+  String? _selectedGroupId;
 
   void _toggle(String sessionId) {
     setState(() {
@@ -24,10 +31,42 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
     });
   }
 
+  List<WorkoutSessionModel> _applyFilters(
+    List<WorkoutSessionModel> all,
+    bool isTrainerOrAdmin,
+  ) {
+    final completed = all.where((s) => s.status == 'completed').toList();
+    if (!isTrainerOrAdmin) return completed;
+
+    return completed.where((s) {
+      switch (_filterMode) {
+        case _SessionFilterMode.all:
+          return true;
+        case _SessionFilterMode.personal:
+          return s.sessionMode == 'normal';
+        case _SessionFilterMode.clients:
+          if (s.sessionMode != 'personal_training') return false;
+          if (_selectedClientId != null && s.clientId != _selectedClientId) {
+            return false;
+          }
+          return true;
+        case _SessionFilterMode.groups:
+          if (s.sessionMode != 'group_training') return false;
+          if (_selectedGroupId != null && s.groupId != _selectedGroupId) {
+            return false;
+          }
+          return true;
+      }
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
+    final user = ref.watch(authProvider).user;
+    final isTrainerOrAdmin =
+        user != null && (user.role == 'trainer' || user.role == 'admin');
     final sessionsAsync = ref.watch(workoutSessionsProvider);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final isCompact = screenWidth < 600;
@@ -46,68 +85,75 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                     horizontalPadding,
                     isCompact ? 20 : 28,
                     horizontalPadding,
-                    20,
+                    16,
                   ),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Wrap(
-                      alignment: WrapAlignment.spaceBetween,
-                      crossAxisAlignment: WrapCrossAlignment.end,
-                      spacing: AppSpacing.md,
-                      runSpacing: AppSpacing.sm,
-                      children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                AppStrings.sessionsTitle,
-                                style: isCompact
-                                    ? theme.textTheme.headlineMedium
-                                    : theme.textTheme.displaySmall,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              AppStrings.sessionsSubtitle,
-                              style: theme.textTheme.bodyMedium,
-                            ),
-                          ],
-                        ),
-                        if (sessionsAsync.value != null)
-                          Builder(
-                            builder: (_) {
-                              final completedCount = sessionsAsync.value!
-                                  .where((s) => s.status == 'completed')
-                                  .length;
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color:
-                                      AppColors.brand.withValues(alpha: 0.12),
-                                  borderRadius:
-                                      BorderRadius.circular(AppRadius.pill),
-                                  border: Border.all(
-                                    color:
-                                        AppColors.brand.withValues(alpha: 0.45),
-                                  ),
-                                ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.end,
+                        spacing: AppSpacing.md,
+                        runSpacing: AppSpacing.sm,
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Semantics(
+                                header: true,
                                 child: Text(
-                                  '$completedCount ${AppStrings.sessionsCountSuffix}',
-                                  style: AppTypography.mono.copyWith(
-                                    color: AppColors.brand,
-                                    fontSize: 12,
-                                  ),
+                                  AppStrings.sessionsTitle,
+                                  style: isCompact
+                                      ? theme.textTheme.headlineMedium
+                                      : theme.textTheme.displaySmall,
                                 ),
-                              );
-                            },
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                AppStrings.sessionsSubtitle,
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ],
                           ),
+                          if (sessionsAsync.value != null)
+                            Builder(
+                              builder: (_) {
+                                final filteredCount = _applyFilters(
+                                  sessionsAsync.value!,
+                                  isTrainerOrAdmin,
+                                ).length;
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        AppColors.brand.withValues(alpha: 0.12),
+                                    borderRadius:
+                                        BorderRadius.circular(AppRadius.pill),
+                                    border: Border.all(
+                                      color: AppColors.brand
+                                          .withValues(alpha: 0.45),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '$filteredCount ${AppStrings.sessionsCountSuffix}',
+                                    style: AppTypography.mono.copyWith(
+                                      color: AppColors.brand,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                        ],
+                      ),
+                      if (isTrainerOrAdmin) ...[
+                        const SizedBox(height: 16),
+                        _buildTrainerFilters(tokens),
                       ],
-                    ),
+                    ],
                   ),
                 ),
               ),
@@ -154,9 +200,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
               ),
             ],
             data: (allSessions) {
-              final sessions = allSessions
-                  .where((s) => s.status == 'completed')
-                  .toList();
+              final sessions = _applyFilters(allSessions, isTrainerOrAdmin);
               if (sessions.isEmpty) {
                 return [
                   SliverFillRemaining(
@@ -208,7 +252,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             for (var i = 0; i < sessions.length; i++) ...[
-                              _SessionHistoryCard(
+                              SessionHistoryCard(
                                 session: sessions[i],
                                 tokens: tokens,
                                 expanded: _expandedIds.contains(sessions[i].id),
@@ -230,10 +274,206 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
       ),
     );
   }
+
+  Widget _buildTrainerFilters(AppThemeTokens tokens) {
+    final clientsAsync = ref.watch(clientsProvider);
+    final groupsAsync = ref.watch(clientGroupsProvider);
+
+    return Wrap(
+      key: const Key('trainer_session_filters'),
+      spacing: 8,
+      runSpacing: 10,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _FilterChipButton(
+          chipKey: const Key('session_filter_all'),
+          label: AppStrings.filterAll,
+          selected: _filterMode == _SessionFilterMode.all,
+          accent: AppColors.brand,
+          tokens: tokens,
+          onTap: () => setState(() {
+            _filterMode = _SessionFilterMode.all;
+            _selectedClientId = null;
+            _selectedGroupId = null;
+          }),
+        ),
+        _FilterChipButton(
+          chipKey: const Key('session_filter_personal'),
+          label: AppStrings.filterPersonal,
+          selected: _filterMode == _SessionFilterMode.personal,
+          accent: AppColors.brand,
+          tokens: tokens,
+          onTap: () => setState(() {
+            _filterMode = _SessionFilterMode.personal;
+            _selectedClientId = null;
+            _selectedGroupId = null;
+          }),
+        ),
+        _FilterChipButton(
+          chipKey: const Key('session_filter_clients'),
+          label: AppStrings.filterClients,
+          selected: _filterMode == _SessionFilterMode.clients,
+          accent: tokens.info,
+          tokens: tokens,
+          onTap: () => setState(() {
+            _filterMode = _SessionFilterMode.clients;
+            _selectedGroupId = null;
+          }),
+        ),
+        _FilterChipButton(
+          chipKey: const Key('session_filter_groups'),
+          label: AppStrings.filterGroups,
+          selected: _filterMode == _SessionFilterMode.groups,
+          accent: tokens.warning,
+          tokens: tokens,
+          onTap: () => setState(() {
+            _filterMode = _SessionFilterMode.groups;
+            _selectedClientId = null;
+          }),
+        ),
+        if (_filterMode == _SessionFilterMode.clients)
+          clientsAsync.maybeWhen(
+            data: (clients) => _CompactDropdown(
+              dropdownKey: const Key('session_client_selector'),
+              value: _selectedClientId,
+              hint: AppStrings.allClientsOption,
+              tokens: tokens,
+              items: [
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(AppStrings.allClientsOption),
+                ),
+                for (final c in clients)
+                  DropdownMenuItem<String?>(
+                    value: c.id,
+                    child: Text(c.name),
+                  ),
+              ],
+              onChanged: (val) => setState(() => _selectedClientId = val),
+            ),
+            orElse: () => const SizedBox.shrink(),
+          ),
+        if (_filterMode == _SessionFilterMode.groups)
+          groupsAsync.maybeWhen(
+            data: (groups) => _CompactDropdown(
+              dropdownKey: const Key('session_group_selector'),
+              value: _selectedGroupId,
+              hint: AppStrings.allGroupsOption,
+              tokens: tokens,
+              items: [
+                const DropdownMenuItem<String?>(
+                  value: null,
+                  child: Text(AppStrings.allGroupsOption),
+                ),
+                for (final g in groups)
+                  DropdownMenuItem<String?>(
+                    value: g.id,
+                    child: Text(g.name),
+                  ),
+              ],
+              onChanged: (val) => setState(() => _selectedGroupId = val),
+            ),
+            orElse: () => const SizedBox.shrink(),
+          ),
+      ],
+    );
+  }
 }
 
-class _SessionHistoryCard extends StatelessWidget {
-  const _SessionHistoryCard({
+class _FilterChipButton extends StatelessWidget {
+  const _FilterChipButton({
+    required this.chipKey,
+    required this.label,
+    required this.selected,
+    required this.accent,
+    required this.tokens,
+    required this.onTap,
+  });
+
+  final Key chipKey;
+  final String label;
+  final bool selected;
+  final Color accent;
+  final AppThemeTokens tokens;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        key: chipKey,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected ? accent.withValues(alpha: 0.16) : tokens.card,
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            border: Border.all(
+              color: selected ? accent : tokens.border,
+            ),
+          ),
+          child: Text(
+            label,
+            style: AppTypography.label.copyWith(
+              fontSize: 13,
+              color: selected ? accent : AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CompactDropdown extends StatelessWidget {
+  const _CompactDropdown({
+    required this.dropdownKey,
+    required this.value,
+    required this.hint,
+    required this.tokens,
+    required this.items,
+    required this.onChanged,
+  });
+
+  final Key dropdownKey;
+  final String? value;
+  final String hint;
+  final AppThemeTokens tokens;
+  final List<DropdownMenuItem<String?>> items;
+  final ValueChanged<String?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: tokens.card,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: tokens.border),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String?>(
+          key: dropdownKey,
+          value: value,
+          dropdownColor: tokens.card,
+          style: AppTypography.label.copyWith(
+            fontSize: 13,
+            color: AppColors.textPrimary,
+          ),
+          hint: Text(hint),
+          items: items,
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+}
+
+class SessionHistoryCard extends StatelessWidget {
+  const SessionHistoryCard({
+    super.key,
     required this.session,
     required this.tokens,
     required this.expanded,
@@ -271,7 +511,9 @@ class _SessionHistoryCard extends StatelessWidget {
 
   String _formatWeight(double? w) {
     if (w == null) return 'BW';
-    return w % 1 == 0 ? '${w.toStringAsFixed(0)} kg' : '${w.toStringAsFixed(1)} kg';
+    return w % 1 == 0
+        ? '${w.toStringAsFixed(0)} kg'
+        : '${w.toStringAsFixed(1)} kg';
   }
 
   List<List<SessionLogModel>> _groupExercises(List<SessionLogModel> logs) {
@@ -349,7 +591,7 @@ class _SessionHistoryCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 6),
                           Wrap(
-                            spacing: 10,
+                            spacing: 8,
                             runSpacing: 6,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
@@ -372,6 +614,18 @@ class _SessionHistoryCard extends StatelessWidget {
                                   ),
                                 ],
                               ),
+                              if (session.sessionMode == 'personal_training')
+                                _MetaBadge(
+                                  label:
+                                      'PT · ${(session.clientName ?? 'CLIENT').toUpperCase()}',
+                                  color: tokens.info,
+                                ),
+                              if (session.sessionMode == 'group_training')
+                                _MetaBadge(
+                                  label:
+                                      'GROUP · ${(session.groupName ?? 'GROUP').toUpperCase()}',
+                                  color: tokens.warning,
+                                ),
                               _MetaBadge(
                                 label: _formatDuration(session.durationSeconds),
                                 color: tokens.info,

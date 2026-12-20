@@ -58,6 +58,11 @@ abstract final class AppStrings {
   static const String registerButton = 'Create account';
   static const String haveAccountPrompt = 'Already have an account?';
   static const String signInLink = 'Sign in';
+  static const String accountTypeLabel = 'Account type';
+  static const String userAccountLabel = 'User Account';
+  static const String userAccountHint = 'Personal training';
+  static const String trainerAccountLabel = 'Trainer Account';
+  static const String trainerAccountHint = 'Clients & groups';
 
   // Validation
   static const String emailRequired = 'Email is required';
@@ -84,6 +89,7 @@ abstract final class AppStrings {
   static const String navExercises = 'Exercises';
   static const String navRoutines = 'Routines';
   static const String navSessions = 'Sessions';
+  static const String navClients = 'Clients';
   static const String navProfile = 'Profile';
   static const String openMenuTooltip = 'Toggle navigation menu';
 
@@ -255,4 +261,75 @@ abstract final class AppStrings {
   static const String logOutButton = 'Log out';
   static const String logOutHint =
       'Sign out of this device and revoke your active refresh token.';
+
+  // Trainer: Clients & Groups
+  static const String clientsGroupsTitle = 'Clients & Groups';
+  static const String clientsGroupsSubtitle =
+      'Manage your athletes, organize training groups, and review assigned sessions.';
+  static const String clientsTabLabel = 'Clients';
+  static const String groupsTabLabel = 'Groups';
+  static const String searchClientsHint = 'Search clients or groups...';
+  static const String newClientButton = 'New client';
+  static const String newGroupButton = 'New group';
+  static const String createClientDialogTitle = 'Add client';
+  static const String editClientDialogTitle = 'Edit client';
+  static const String clientNameLabel = 'Client name';
+  static const String clientNameRequired = 'Client name is required';
+  static const String clientEmailLabel = 'Email (optional)';
+  static const String clientNotesLabel = 'Notes (optional)';
+  static const String createGroupDialogTitle = 'Create group';
+  static const String editGroupDialogTitle = 'Edit group';
+  static const String groupNameLabel = 'Group name';
+  static const String groupNameRequired = 'Group name is required';
+  static const String groupMembersLabel = 'Assign clients';
+  static const String noClientsYet = 'No clients yet';
+  static const String noClientsHint =
+      'Add your first client to track personal training sessions.';
+  static const String noGroupsYet = 'No groups yet';
+  static const String noGroupsHint =
+      'Create a group to launch TV-mode group training sessions.';
+  static const String deleteClientDialogTitle = 'Delete client?';
+  static const String deleteClientDialogBody =
+      'This removes the client from your roster and any assigned groups.';
+  static const String deleteGroupDialogTitle = 'Delete group?';
+  static const String deleteGroupDialogBody =
+      'This removes the group without deleting its individual clients.';
+  static const String backToClients = 'Back to clients & groups';
+  static const String membersLabel = 'MEMBERS';
+  static const String sessionHistoryTitle = 'Session History';
+
+  // Sessions Filters (Trainer/Admin)
+  static const String filterAll = 'All';
+  static const String filterPersonal = 'Personal';
+  static const String filterClients = 'Clients';
+  static const String filterGroups = 'Groups';
+  static const String allClientsOption = 'All clients';
+  static const String allGroupsOption = 'All groups';
+
+  // Start Workout Mode Selector & Group TV Mode
+  static const String chooseSessionModeTitle = 'Choose workout mode';
+  static const String modeNormalTitle = 'Normal';
+  static const String modeNormalDesc =
+      'Track your own session with full editable sets, reps, and weights.';
+  static const String modePersonalTitle = 'Personal Training';
+  static const String modePersonalDesc =
+      'Assign to 1 client and log their real sets, reps, and weights.';
+  static const String modeGroupTitle = 'Group Training (TV Mode)';
+  static const String modeGroupDesc =
+      'Read-only big-screen timer & exercise display for a training group.';
+  static const String selectClientLabel = 'Select client';
+  static const String selectGroupLabel = 'Select group';
+  static const String noClientsAvailableHint =
+      'Create a client first in Clients & Groups.';
+  static const String noGroupsAvailableHint =
+      'Create a group first in Clients & Groups.';
+  static const String launchSessionButton = 'Start session';
+  static const String tvModeWorkPhase = 'WORK';
+  static const String tvModeRestPhase = 'REST';
+  static const String tvModeUpNext = 'UP NEXT';
+  static const String tvModePlayButton = 'Play';
+  static const String tvModePauseButton = 'Pause';
+  static const String tvModeNextButton = 'Next';
+  static const String tvModeFinishButton = 'Finish';
+  static const String tvModeLastExercise = 'Final exercise — finish strong!';
 }
