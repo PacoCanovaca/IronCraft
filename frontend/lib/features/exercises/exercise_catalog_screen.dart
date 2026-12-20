@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
 import 'package:ironcraft/features/exercises/exercise_models.dart';
@@ -47,6 +48,7 @@ class _ExerciseCatalogScreenState extends ConsumerState<ExerciseCatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final exercisesAsync = ref.watch(exercisesProvider);
@@ -539,7 +541,7 @@ class _FilterToolbarState extends ConsumerState<_FilterToolbar> {
                                     Icons.filter_alt_off_rounded,
                                     size: 16,
                                   ),
-                                  label: const Text(AppStrings.clearFilters),
+                                  label: Text(AppStrings.clearFilters),
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: AppColors.brand,
                                     disabledForegroundColor:
@@ -961,7 +963,7 @@ class _ExerciseCardState extends State<_ExerciseCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        exercise.name,
+                        exercise.displayName,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.title.copyWith(
@@ -1052,7 +1054,7 @@ class _EmptyState extends StatelessWidget {
                 foregroundColor: AppColors.brand,
                 side: BorderSide(color: tokens.border),
               ),
-              child: const Text(AppStrings.clearFilters),
+              child: Text(AppStrings.clearFilters),
             ),
           ],
         ),
@@ -1108,7 +1110,7 @@ class _ErrorState extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 ElevatedButton(
                   onPressed: onRetry,
-                  child: const Text(AppStrings.retryButton),
+                  child: Text(AppStrings.retryButton),
                 ),
               ],
             ),

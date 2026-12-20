@@ -149,7 +149,7 @@ class TrainerRepository {
       if (err.error is ApiException) {
         throw err.error as ApiException;
       }
-      throw const ApiException(
+      throw ApiException(
         code: 'NETWORK_ERROR',
         message: AppStrings.unexpectedError,
       );

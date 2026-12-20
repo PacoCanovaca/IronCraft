@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
 import 'package:ironcraft/features/dashboard/dashboard_provider.dart';
@@ -82,7 +83,7 @@ class RoutinesScreen extends ConsumerWidget {
             style: TextButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
             ),
-            child: const Text(AppStrings.cancelButton),
+            child: Text(AppStrings.cancelButton),
           ),
           ElevatedButton(
             key: const Key('confirm_delete_routine_button'),
@@ -92,7 +93,7 @@ class RoutinesScreen extends ConsumerWidget {
               foregroundColor: AppColors.textPrimary,
               minimumSize: const Size(96, 42),
             ),
-            child: const Text(AppStrings.deleteButton),
+            child: Text(AppStrings.deleteButton),
           ),
         ],
       ),
@@ -107,6 +108,7 @@ class RoutinesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final routinesAsync = ref.watch(routinesProvider);
@@ -199,7 +201,7 @@ class RoutinesScreen extends ConsumerWidget {
                                   onPressed: () => context.go('/routines/new'),
                                   icon: const Icon(Icons.add_rounded, size: 18),
                                   label:
-                                      const Text(AppStrings.newRoutineButton),
+                                      Text(AppStrings.newRoutineButton),
                                   style: ElevatedButton.styleFrom(
                                     minimumSize: const Size(0, 42),
                                     padding: const EdgeInsets.symmetric(
@@ -249,7 +251,7 @@ class RoutinesScreen extends ConsumerWidget {
                             const SizedBox(height: 12),
                             ElevatedButton(
                               onPressed: () => ref.invalidate(routinesProvider),
-                              child: const Text(AppStrings.retryButton),
+                              child: Text(AppStrings.retryButton),
                             ),
                           ],
                         ),
@@ -528,7 +530,7 @@ class _RoutineCardState extends State<_RoutineCard> {
                           key: Key('start_routine_${routine.id}'),
                           onPressed: widget.onStart,
                           icon: const Icon(Icons.play_arrow_rounded, size: 16),
-                          label: const Text(AppStrings.startShortButton),
+                          label: Text(AppStrings.startShortButton),
                           style: ElevatedButton.styleFrom(
                             minimumSize: const Size(0, 34),
                             padding: const EdgeInsets.symmetric(

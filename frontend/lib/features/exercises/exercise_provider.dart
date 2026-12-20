@@ -99,7 +99,9 @@ List<Exercise> applyExerciseFilters(
       return false;
     }
     if (query.isNotEmpty) {
-      final matchesName = exercise.name.toLowerCase().contains(query);
+      final matchesName =
+          exercise.displayName.toLowerCase().contains(query) ||
+              exercise.name.toLowerCase().contains(query);
       final matchesMuscle =
           exercise.muscleGroupLabel.toLowerCase().contains(query);
       final matchesEquipment =

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
 import 'package:ironcraft/features/exercises/exercise_models.dart';
@@ -19,6 +20,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final exercisesAsync = ref.watch(exercisesProvider);
@@ -111,7 +113,7 @@ class _ExerciseDetailContent extends StatelessWidget {
                       key: const Key('back_to_catalog_button'),
                       onPressed: onBack,
                       icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                      label: const Text(AppStrings.backToCatalog),
+                      label: Text(AppStrings.backToCatalog),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -248,7 +250,7 @@ class _InfoColumn extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            exercise.name,
+            exercise.displayName,
             style: theme.textTheme.displaySmall,
           ),
         ),
@@ -273,9 +275,9 @@ class _InfoColumn extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.sm),
               Text(
-                (exercise.description != null &&
-                        exercise.description!.trim().isNotEmpty)
-                    ? exercise.description!
+                (exercise.displayDescription != null &&
+                        exercise.displayDescription!.trim().isNotEmpty)
+                    ? exercise.displayDescription!
                     : AppStrings.noDescriptionAvailable,
                 style: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
               ),
@@ -439,7 +441,7 @@ class _NotFoundView extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
                 ElevatedButton(
                   onPressed: onBack,
-                  child: const Text(AppStrings.backToCatalog),
+                  child: Text(AppStrings.backToCatalog),
                 ),
               ],
             ),

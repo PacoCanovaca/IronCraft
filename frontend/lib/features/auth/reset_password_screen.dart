@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/network/api_exception.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/features/auth/auth_repository.dart';
@@ -77,6 +78,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     return AuthShell(
       title: _completed
           ? AppStrings.passwordUpdatedTitle
@@ -91,7 +93,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             key: const Key('reset_back_to_login_button'),
             onPressed: _isSubmitting ? null : () => context.go('/login'),
             icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: const Text(AppStrings.backToSignInLink),
+            label: Text(AppStrings.backToSignInLink),
           ),
         ),
       ),
@@ -113,14 +115,14 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 color: AppColors.brand.withValues(alpha: 0.5),
               ),
             ),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.check_circle_outline_rounded,
                   color: AppColors.brand,
                   size: 22,
                 ),
-                SizedBox(width: AppSpacing.sm),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(AppStrings.passwordUpdatedTitle),
                 ),
@@ -133,7 +135,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
             child: ElevatedButton(
               key: const Key('reset_go_to_signin_button'),
               onPressed: () => context.go('/login'),
-              child: const Text(AppStrings.signInLink),
+              child: Text(AppStrings.signInLink),
             ),
           ),
         ],
@@ -144,14 +146,14 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const AuthErrorBanner(message: AppStrings.invalidResetLinkError),
+          AuthErrorBanner(message: AppStrings.invalidResetLinkError),
           const SizedBox(height: AppSpacing.lg),
           Semantics(
             identifier: 'request-new-link-button',
             child: ElevatedButton(
               key: const Key('request_new_link_button'),
               onPressed: () => context.go('/forgot-password'),
-              child: const Text(AppStrings.requestNewLinkButton),
+              child: Text(AppStrings.requestNewLinkButton),
             ),
           ),
         ],
@@ -251,7 +253,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                           color: AppColors.onBrand,
                         ),
                       )
-                    : const Text(AppStrings.updatePasswordButton),
+                    : Text(AppStrings.updatePasswordButton),
               ),
             ),
           ],

@@ -1,3 +1,4 @@
+import 'package:ironcraft/core/l10n/app_strings.dart';
 import 'package:ironcraft/features/routines/routine_models.dart';
 
 class TopExerciseItem {
@@ -31,11 +32,8 @@ class TopExerciseItem {
     return url;
   }
 
-  String get muscleGroupLabel => muscleGroup
-      .split('_')
-      .where((p) => p.isNotEmpty)
-      .map((p) => '${p[0].toUpperCase()}${p.substring(1)}')
-      .join(' ');
+  String get displayName => AppStrings.exerciseName(slug, name);
+  String get muscleGroupLabel => AppStrings.muscleGroup(muscleGroup);
 
   factory TopExerciseItem.fromJson(Map<String, dynamic> json) {
     return TopExerciseItem(

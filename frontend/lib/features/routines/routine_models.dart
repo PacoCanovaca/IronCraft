@@ -1,3 +1,5 @@
+import 'package:ironcraft/core/l10n/app_strings.dart';
+
 class RoutineExerciseSummary {
   const RoutineExerciseSummary({
     required this.id,
@@ -25,7 +27,8 @@ class RoutineExerciseSummary {
     return url;
   }
 
-  String get muscleGroupLabel => _formatEnum(muscleGroup);
+  String get displayName => AppStrings.exerciseName(slug, name);
+  String get muscleGroupLabel => AppStrings.muscleGroup(muscleGroup);
 
   factory RoutineExerciseSummary.fromJson(Map<String, dynamic> json) {
     return RoutineExerciseSummary(
@@ -247,20 +250,13 @@ class WorkoutBlockModel {
   final Map<String, dynamic> timingConfig;
   final List<BlockExerciseModel> exercises;
 
-  String get groupingLabel => _formatEnum(groupingType);
-  String get protocolLabel => switch (timingProtocol) {
-        'emom' => 'EMOM',
-        'amrap' => 'AMRAP',
-        'tabata' => 'Tabata',
-        'for_time' => 'For Time',
-        'fixed_rest' => 'Fixed Rest',
-        _ => _formatEnum(timingProtocol),
-      };
+  String get groupingLabel => AppStrings.groupingType(groupingType);
+  String get protocolLabel => AppStrings.timingProtocol(timingProtocol);
 
   String get timingSummary {
     switch (timingProtocol) {
       case 'fixed_rest':
-        return '${timingConfig['rest_seconds'] ?? 60}s rest';
+        return '${timingConfig['rest_seconds'] ?? 60}s ${AppStrings.isEs ? 'descanso' : 'rest'}';
       case 'emom':
         return '${timingConfig['interval_seconds'] ?? 60}s × ${timingConfig['total_minutes'] ?? 10} min';
       case 'amrap':
@@ -270,7 +266,7 @@ class WorkoutBlockModel {
         return '${timingConfig['work_seconds'] ?? 20}s/${timingConfig['rest_seconds'] ?? 10}s × ${timingConfig['rounds'] ?? 8}';
       case 'for_time':
         final cap = (timingConfig['time_cap_seconds'] as num?)?.toInt() ?? 900;
-        return '${(cap / 60).round()} min cap';
+        return '${(cap / 60).round()} min ${AppStrings.isEs ? 'límite' : 'cap'}';
       default:
         return protocolLabel;
     }
@@ -423,12 +419,4 @@ class RoutineModel {
           .toList(),
     );
   }
-}
-
-String _formatEnum(String value) {
-  return value
-      .split('_')
-      .where((part) => part.isNotEmpty)
-      .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
-      .join(' ');
 }

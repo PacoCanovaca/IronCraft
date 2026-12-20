@@ -1,5 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
+import 'package:ironcraft/core/widgets/ironcraft_logo_mark.dart';
+import 'package:ironcraft/core/widgets/language_selector_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AuthValidators {
@@ -29,7 +33,7 @@ abstract final class AuthValidators {
   }
 }
 
-class AuthShell extends StatelessWidget {
+class AuthShell extends ConsumerWidget {
   const AuthShell({
     super.key,
     required this.title,
@@ -44,85 +48,96 @@ class AuthShell extends StatelessWidget {
   final Widget footer;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
 
     return Scaffold(
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isDesktop = constraints.maxWidth >= 960;
-            final isCompact = constraints.maxWidth < 600;
+        child: Stack(
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final isDesktop = constraints.maxWidth >= 960;
+                final isCompact = constraints.maxWidth < 600;
 
-            final formColumn = Center(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isCompact ? 20 : AppSpacing.xl,
-                  vertical: isCompact ? AppSpacing.lg : AppSpacing.xl,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (!isDesktop) ...[
-                        const _BrandMark(centered: true),
-                        const SizedBox(height: AppSpacing.lg),
-                      ],
-                      Container(
-                        padding: EdgeInsets.all(
-                          isCompact ? 20 : AppSpacing.xl,
-                        ),
-                        decoration: BoxDecoration(
-                          color: tokens.card,
-                          borderRadius: BorderRadius.circular(tokens.cardRadius),
-                          border: Border.all(color: tokens.border),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                title,
-                                style: theme.textTheme.headlineMedium,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              subtitle,
-                              style: theme.textTheme.bodyMedium,
-                            ),
+                final formColumn = Center(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isCompact ? 20 : AppSpacing.xl,
+                      vertical: isCompact ? AppSpacing.lg : AppSpacing.xl,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (!isDesktop) ...[
+                            const _BrandMark(centered: true),
                             const SizedBox(height: AppSpacing.lg),
-                            child,
                           ],
-                        ),
+                          Container(
+                            padding: EdgeInsets.all(
+                              isCompact ? 20 : AppSpacing.xl,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tokens.card,
+                              borderRadius:
+                                  BorderRadius.circular(tokens.cardRadius),
+                              border: Border.all(color: tokens.border),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Semantics(
+                                  header: true,
+                                  child: Text(
+                                    title,
+                                    style: theme.textTheme.headlineMedium,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                                Text(
+                                  subtitle,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                                const SizedBox(height: AppSpacing.lg),
+                                child,
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          footer,
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                      footer,
-                    ],
+                    ),
                   ),
-                ),
-              ),
-            );
+                );
 
-            if (!isDesktop) return formColumn;
+                if (!isDesktop) return formColumn;
 
-            return Row(
-              children: [
-                Expanded(
-                  flex: 5,
-                  child: _DesktopHeroPanel(tokens: tokens),
-                ),
-                Expanded(
-                  flex: 6,
-                  child: formColumn,
-                ),
-              ],
-            );
-          },
+                return Row(
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: _DesktopHeroPanel(tokens: tokens),
+                    ),
+                    Expanded(
+                      flex: 6,
+                      child: formColumn,
+                    ),
+                  ],
+                );
+              },
+            ),
+            const Positioned(
+              top: 16,
+              right: 16,
+              child: LanguageSelectorButton(),
+            ),
+          ],
         ),
       ),
     );
@@ -234,19 +249,7 @@ class _BrandMark extends StatelessWidget {
       mainAxisAlignment:
           centered ? MainAxisAlignment.center : MainAxisAlignment.start,
       children: [
-        Container(
-          width: 36,
-          height: 36,
-          decoration: BoxDecoration(
-            color: AppColors.brand,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          child: const Icon(
-            Icons.fitness_center_rounded,
-            color: AppColors.onBrand,
-            size: 20,
-          ),
-        ),
+        const IronCraftLogoMark(size: 36),
         const SizedBox(width: 12),
         Text(
           AppStrings.appTitle,

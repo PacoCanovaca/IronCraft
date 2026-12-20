@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:ironcraft/features/auth/widgets/auth_shell.dart';
@@ -52,6 +53,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final authState = ref.watch(authProvider);
     final theme = Theme.of(context);
 
@@ -76,7 +78,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       ref.read(authProvider.notifier).clearError();
                       context.go('/login');
                     },
-              child: const Text(AppStrings.signInLink),
+              child: Text(AppStrings.signInLink),
             ),
           ),
         ],
@@ -106,7 +108,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       semanticsId: 'register-role-user',
                       icon: Icons.person_outline_rounded,
                       title: AppStrings.userAccountLabel,
-                      subtitle: AppStrings.userAccountHint,
                       selected: _selectedRole == 'user',
                       enabled: !authState.isSubmitting,
                       onTap: () => setState(() => _selectedRole = 'user'),
@@ -119,7 +120,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       semanticsId: 'register-role-trainer',
                       icon: Icons.groups_2_outlined,
                       title: AppStrings.trainerAccountLabel,
-                      subtitle: AppStrings.trainerAccountHint,
                       selected: _selectedRole == 'trainer',
                       enabled: !authState.isSubmitting,
                       onTap: () => setState(() => _selectedRole = 'trainer'),
@@ -138,7 +138,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   autofillHints: const [AutofillHints.name],
                   validator: AuthValidators.fullName,
                   onChanged: (_) => ref.read(authProvider.notifier).clearError(),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppStrings.fullNameLabel,
                     hintText: AppStrings.fullNameHint,
                     prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
@@ -156,7 +156,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   autofillHints: const [AutofillHints.email],
                   validator: AuthValidators.email,
                   onChanged: (_) => ref.read(authProvider.notifier).clearError(),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppStrings.emailLabel,
                     hintText: AppStrings.emailHint,
                     prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
@@ -272,7 +272,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                             color: AppColors.onBrand,
                           ),
                         )
-                      : const Text(AppStrings.registerButton),
+                      : Text(AppStrings.registerButton),
                 ),
               ),
             ],
@@ -289,7 +289,6 @@ class _AccountRoleCard extends StatelessWidget {
     required this.semanticsId,
     required this.icon,
     required this.title,
-    required this.subtitle,
     required this.selected,
     required this.enabled,
     required this.onTap,
@@ -298,7 +297,6 @@ class _AccountRoleCard extends StatelessWidget {
   final String semanticsId;
   final IconData icon;
   final String title;
-  final String subtitle;
   final bool selected;
   final bool enabled;
   final VoidCallback onTap;
@@ -319,7 +317,7 @@ class _AccountRoleCard extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.sm,
-              vertical: AppSpacing.sm + 2,
+              vertical: AppSpacing.sm + 4,
             ),
             decoration: BoxDecoration(
               color: selected
@@ -332,37 +330,27 @@ class _AccountRoleCard extends StatelessWidget {
               ),
             ),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Icon(
                   icon,
-                  size: 20,
+                  size: 18,
                   color: selected ? AppColors.brand : AppColors.textSecondary,
                 ),
-                const SizedBox(width: AppSpacing.xs + 2),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          color: selected
-                              ? AppColors.brand
-                              : AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontSize: 13,
+                      color: selected
+                          ? AppColors.brand
+                          : AppColors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

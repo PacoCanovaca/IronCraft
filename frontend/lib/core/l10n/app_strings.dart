@@ -1,335 +1,751 @@
+import 'package:ironcraft/core/l10n/language_provider.dart';
+
 abstract final class AppStrings {
+  static AppLanguage _language = AppLanguage.en;
+
+  static AppLanguage get currentLanguage => _language;
+  static bool get isEs => _language == AppLanguage.es;
+
+  static void setLanguage(AppLanguage language) {
+    _language = language;
+  }
+
+  static String _t(String en, String es) => isEs ? es : en;
+
   static const String appTitle = 'IronCraft';
-  static const String tagline = 'Precision workout planning & execution';
-  static const String heroHeadline = 'Train with structure.\nMeasure every rep.';
-  static const String heroSubtitle =
-      'Build straight sets, supersets, and circuits with exact timing protocols across web and mobile.';
-  static const String heroProtocolBadge = 'EMOM · AMRAP · TABATA · REST';
+  static String get languageSelectorTooltip =>
+      _t('Change language', 'Cambiar idioma');
+
+  static String get tagline => _t(
+        'Precision workout planning & execution',
+        'Planificación y ejecución precisa de entrenamientos',
+      );
+  static String get heroHeadline => _t(
+        'Train with structure.\nMeasure every rep.',
+        'Entrena con estructura.\nMide cada repetición.',
+      );
+  static String get heroSubtitle => _t(
+        'Build straight sets, supersets, and circuits with exact timing protocols across web and mobile.',
+        'Crea series convencionales, superseries y circuitos con protocolos de tiempo exactos en web y móvil.',
+      );
+  static String get heroProtocolBadge =>
+      _t('EMOM · AMRAP · TABATA · REST', 'EMOM · AMRAP · TABATA · DESCANSO');
   static const String heroMetricSample = '4 x 12 · 100 KG · 01:30';
 
   // Auth shared
-  static const String emailLabel = 'Email';
+  static String get emailLabel => _t('Email', 'Correo electrónico');
   static const String emailHint = 'you@ironcraft.app';
-  static const String passwordLabel = 'Password';
-  static const String passwordHint = 'Minimum 8 characters';
-  static const String fullNameLabel = 'Full name';
+  static String get passwordLabel => _t('Password', 'Contraseña');
+  static String get passwordHint =>
+      _t('Minimum 8 characters', 'Mínimo 8 caracteres');
+  static String get fullNameLabel => _t('Full name', 'Nombre completo');
   static const String fullNameHint = 'Alex Rivera';
-  static const String confirmPasswordLabel = 'Confirm password';
-  static const String rememberMeLabel = 'Remember me on this device';
-  static const String showPasswordTooltip = 'Show password';
-  static const String hidePasswordTooltip = 'Hide password';
+  static String get confirmPasswordLabel =>
+      _t('Confirm password', 'Confirmar contraseña');
+  static String get rememberMeLabel =>
+      _t('Remember me on this device', 'Recordarme en este dispositivo');
+  static String get showPasswordTooltip =>
+      _t('Show password', 'Mostrar contraseña');
+  static String get hidePasswordTooltip =>
+      _t('Hide password', 'Ocultar contraseña');
 
   // Login
-  static const String loginTitle = 'Welcome back';
-  static const String loginSubtitle = 'Sign in to access your routines and training sessions.';
-  static const String loginButton = 'Sign in';
-  static const String noAccountPrompt = "Don't have an account?";
-  static const String createAccountLink = 'Create account';
-  static const String forgotPasswordLink = 'Forgot password?';
+  static String get loginTitle => _t('Welcome back', 'Bienvenido de nuevo');
+  static String get loginSubtitle => _t(
+        'Sign in to access your routines and training sessions.',
+        'Inicia sesión para acceder a tus rutinas y entrenamientos.',
+      );
+  static String get loginButton => _t('Sign in', 'Iniciar sesión');
+  static String get noAccountPrompt =>
+      _t("Don't have an account?", '¿No tienes una cuenta?');
+  static String get createAccountLink => _t('Create account', 'Crear cuenta');
+  static String get forgotPasswordLink =>
+      _t('Forgot password?', '¿Olvidaste tu contraseña?');
 
   // Forgot password
-  static const String forgotPasswordTitle = 'Reset your password';
-  static const String forgotPasswordSubtitle =
-      'Enter the email associated with your account and we will send you a reset link.';
-  static const String sendResetLinkButton = 'Send reset link';
-  static const String checkEmailTitle = 'Check your email';
-  static const String checkEmailBody =
-      'If an account exists for that address, we sent a link to reset your password.';
-  static const String sendAnotherLinkButton = 'Send another link';
-  static const String backToSignInLink = 'Back to sign in';
+  static String get forgotPasswordTitle =>
+      _t('Reset your password', 'Restablece tu contraseña');
+  static String get forgotPasswordSubtitle => _t(
+        'Enter the email associated with your account and we will send you a reset link.',
+        'Introduce el correo asociado a tu cuenta y te enviaremos un enlace de recuperación.',
+      );
+  static String get sendResetLinkButton =>
+      _t('Send reset link', 'Enviar enlace');
+  static String get checkEmailTitle =>
+      _t('Check your email', 'Revisa tu correo');
+  static String get checkEmailBody => _t(
+        'If an account exists for that address, we sent a link to reset your password.',
+        'Si existe una cuenta con ese correo, te hemos enviado un enlace para restablecer tu contraseña.',
+      );
+  static String get sendAnotherLinkButton =>
+      _t('Send another link', 'Enviar otro enlace');
+  static String get backToSignInLink =>
+      _t('Back to sign in', 'Volver a iniciar sesión');
 
   // Reset password
-  static const String resetPasswordTitle = 'Set a new password';
-  static const String resetPasswordSubtitle =
-      'Choose a strong password for your IronCraft account.';
-  static const String newPasswordLabel = 'New password';
-  static const String confirmNewPasswordLabel = 'Confirm new password';
-  static const String updatePasswordButton = 'Update password';
-  static const String invalidResetLinkError =
-      'This password reset link is missing or invalid. Request a new one to continue.';
-  static const String requestNewLinkButton = 'Request new link';
-  static const String passwordUpdatedTitle = 'Password updated';
-  static const String passwordUpdatedBody =
-      'Your password has been changed. Sign in with your new credentials.';
+  static String get resetPasswordTitle =>
+      _t('Set a new password', 'Nueva contraseña');
+  static String get resetPasswordSubtitle => _t(
+        'Choose a strong password for your IronCraft account.',
+        'Elige una contraseña segura para tu cuenta de IronCraft.',
+      );
+  static String get newPasswordLabel => _t('New password', 'Nueva contraseña');
+  static String get confirmNewPasswordLabel =>
+      _t('Confirm new password', 'Confirmar nueva contraseña');
+  static String get updatePasswordButton =>
+      _t('Update password', 'Actualizar contraseña');
+  static String get invalidResetLinkError => _t(
+        'This password reset link is missing or invalid. Request a new one to continue.',
+        'El enlace de recuperación no es válido o ha caducado. Solicita uno nuevo para continuar.',
+      );
+  static String get requestNewLinkButton =>
+      _t('Request new link', 'Solicitar nuevo enlace');
+  static String get passwordUpdatedTitle =>
+      _t('Password updated', 'Contraseña actualizada');
+  static String get passwordUpdatedBody => _t(
+        'Your password has been changed. Sign in with your new credentials.',
+        'Tu contraseña ha sido cambiada. Inicia sesión con tus nuevas credenciales.',
+      );
 
   // Register
-  static const String registerTitle = 'Create your account';
-  static const String registerSubtitle = 'Start structuring your workouts with precision.';
-  static const String registerButton = 'Create account';
-  static const String haveAccountPrompt = 'Already have an account?';
-  static const String signInLink = 'Sign in';
-  static const String accountTypeLabel = 'Account type';
-  static const String userAccountLabel = 'User Account';
-  static const String userAccountHint = 'Personal training';
-  static const String trainerAccountLabel = 'Trainer Account';
-  static const String trainerAccountHint = 'Clients & groups';
+  static String get registerTitle => _t('Create your account', 'Crea tu cuenta');
+  static String get registerSubtitle => _t(
+        'Start structuring your workouts with precision.',
+        'Empieza a estructurar tus entrenamientos con precisión.',
+      );
+  static String get registerButton => _t('Create account', 'Crear cuenta');
+  static String get haveAccountPrompt =>
+      _t('Already have an account?', '¿Ya tienes una cuenta?');
+  static String get signInLink => _t('Sign in', 'Iniciar sesión');
+  static String get accountTypeLabel => _t('Account type', 'Tipo de cuenta');
+  static String get userAccountLabel => _t('User Account', 'Cuenta Usuario');
+  static String get trainerAccountLabel =>
+      _t('Trainer Account', 'Cuenta Entrenador');
 
   // Validation
-  static const String emailRequired = 'Email is required';
-  static const String emailInvalid = 'Enter a valid email address';
-  static const String passwordRequired = 'Password is required';
-  static const String passwordMinLength = 'Password must be at least 8 characters';
-  static const String passwordMismatch = 'Passwords do not match';
-  static const String fullNameRequired = 'Full name is required';
+  static String get emailRequired =>
+      _t('Email is required', 'El correo es obligatorio');
+  static String get emailInvalid => _t(
+        'Enter a valid email address',
+        'Introduce un correo electrónico válido',
+      );
+  static String get passwordRequired =>
+      _t('Password is required', 'La contraseña es obligatoria');
+  static String get passwordMinLength => _t(
+        'Password must be at least 8 characters',
+        'La contraseña debe tener al menos 8 caracteres',
+      );
+  static String get passwordMismatch =>
+      _t('Passwords do not match', 'Las contraseñas no coinciden');
+  static String get fullNameRequired =>
+      _t('Full name is required', 'El nombre completo es obligatorio');
 
   // Home / Session
-  static const String signedInAs = 'Signed in as';
-  static const String roleLabel = 'Role';
-  static const String signOutButton = 'Sign out';
-  static const String restoringSession = 'Restoring session...';
-  static const String apiStatusLabel = 'Backend API';
-  static const String apiStatusOnline = 'Online';
-  static const String apiStatusChecking = 'Checking connection...';
-  static const String apiStatusOffline = 'Unavailable';
-  static const String checkApiButton = 'Refresh status';
-  static const String unexpectedError = 'Unexpected network error';
+  static String get signedInAs => _t('Signed in as', 'Sesión iniciada como');
+  static String get roleLabel => _t('Role', 'Rol');
+  static String get signOutButton => _t('Sign out', 'Cerrar sesión');
+  static String get restoringSession =>
+      _t('Restoring session...', 'Restaurando sesión...');
+  static String get apiStatusLabel => _t('Backend API', 'API Backend');
+  static String get apiStatusOnline => _t('Online', 'En línea');
+  static String get apiStatusChecking =>
+      _t('Checking connection...', 'Comprobando conexión...');
+  static String get apiStatusOffline => _t('Unavailable', 'No disponible');
+  static String get checkApiButton => _t('Refresh status', 'Actualizar estado');
+  static String get unexpectedError =>
+      _t('Unexpected network error', 'Error de red inesperado');
 
   // Navigation
-  static const String navHome = 'Home';
-  static const String navExercises = 'Exercises';
-  static const String navRoutines = 'Routines';
-  static const String navSessions = 'Sessions';
-  static const String navClients = 'Clients';
-  static const String navProfile = 'Profile';
-  static const String openMenuTooltip = 'Toggle navigation menu';
+  static String get navHome => _t('Home', 'Inicio');
+  static String get navExercises => _t('Exercises', 'Ejercicios');
+  static String get navRoutines => _t('Routines', 'Rutinas');
+  static String get navSessions => _t('Sessions', 'Sesiones');
+  static String get navClients => _t('Clients', 'Clientes');
+  static String get navProfile => _t('Profile', 'Perfil');
+  static String get openMenuTooltip =>
+      _t('Toggle navigation menu', 'Abrir o cerrar menú');
 
   // Exercise Catalog
-  static const String catalogTitle = 'Exercise Library';
-  static const String catalogSubtitle =
-      'Explore global movements by muscle group, equipment, and specificity.';
-  static const String searchExercisesHint = 'Search by name, muscle, or equipment...';
-  static const String filtersButton = 'Filters';
-  static const String filterExerciseType = 'Exercise type';
-  static const String filterMuscleGroup = 'Muscle group';
-  static const String filterEquipment = 'Equipment';
-  static const String clearFilters = 'Clear filters';
-  static const String retryButton = 'Try again';
-  static const String catalogLoadError = 'Could not load exercises';
-  static const String noExercisesFound = 'No exercises match your filters';
-  static const String exercisesCountSuffix = 'EXERCISES';
+  static String get catalogTitle =>
+      _t('Exercise Library', 'Catálogo de Ejercicios');
+  static String get catalogSubtitle => _t(
+        'Explore global movements by muscle group, equipment, and specificity.',
+        'Explora ejercicios por grupo muscular, equipamiento y tipo de movimiento.',
+      );
+  static String get searchExercisesHint => _t(
+        'Search by name, muscle, or equipment...',
+        'Buscar por nombre, músculo o equipamiento...',
+      );
+  static String get filtersButton => _t('Filters', 'Filtros');
+  static String get filterExerciseType =>
+      _t('Exercise type', 'Tipo de ejercicio');
+  static String get filterMuscleGroup => _t('Muscle group', 'Grupo muscular');
+  static String get filterEquipment => _t('Equipment', 'Equipamiento');
+  static String get clearFilters => _t('Clear filters', 'Limpiar filtros');
+  static String get retryButton => _t('Try again', 'Reintentar');
+  static String get catalogLoadError =>
+      _t('Could not load exercises', 'No se pudieron cargar los ejercicios');
+  static String get noExercisesFound => _t(
+        'No exercises match your filters',
+        'Ningún ejercicio coincide con tus filtros',
+      );
+  static String get exercisesCountSuffix => _t('EXERCISES', 'EJERCICIOS');
 
   // Exercise Detail
-  static const String backToCatalog = 'Back to library';
-  static const String primaryMuscleLabel = 'Primary Muscle';
-  static const String equipmentLabel = 'Equipment';
-  static const String movementTypeLabel = 'Movement Type';
-  static const String overviewLabel = 'Execution Overview';
-  static const String noDescriptionAvailable =
-      'Follow controlled concentric and eccentric form throughout the full range of motion.';
-  static const String exerciseNotFoundTitle = 'Exercise not found';
-  static const String exerciseNotFoundBody =
-      'The requested movement could not be located in the global library.';
+  static String get backToCatalog =>
+      _t('Back to library', 'Volver al catálogo');
+  static String get primaryMuscleLabel =>
+      _t('Primary Muscle', 'Músculo principal');
+  static String get equipmentLabel => _t('Equipment', 'Equipamiento');
+  static String get movementTypeLabel =>
+      _t('Movement Type', 'Tipo de movimiento');
+  static String get overviewLabel =>
+      _t('Execution Overview', 'Guía de ejecución');
+  static String get noDescriptionAvailable => _t(
+        'Follow controlled concentric and eccentric form throughout the full range of motion.',
+        'Mantén una técnica controlada en la fase concéntrica y excéntrica durante todo el recorrido.',
+      );
+  static String get exerciseNotFoundTitle =>
+      _t('Exercise not found', 'Ejercicio no encontrado');
+  static String get exerciseNotFoundBody => _t(
+        'The requested movement could not be located in the global library.',
+        'No se pudo encontrar el ejercicio solicitado en el catálogo global.',
+      );
 
   // Routines
-  static const String routinesTitle = 'My Routines';
-  static const String routinesSubtitle =
-      'Manage your structured workouts, blocks, and training protocols.';
-  static const String routinesCountSuffix = 'ROUTINES';
-  static const String routinesLoadError = 'Could not load routines';
-  static const String noRoutinesYet = 'No routines yet';
-  static const String noRoutinesHint =
-      'Your saved training routines will appear here.';
-  static const String deleteRoutineTooltip = 'Delete routine';
-  static const String deleteRoutineDialogTitle = 'Delete routine?';
-  static const String deleteRoutineDialogBody =
-      'This will permanently remove the routine and all of its workout blocks.';
-  static const String cancelButton = 'Cancel';
-  static const String deleteButton = 'Delete';
-  static const String blocksLabel = 'BLOCKS';
-  static const String exercisesLabel = 'EXERCISES';
+  static String get routinesTitle => _t('My Routines', 'Mis Rutinas');
+  static String get routinesSubtitle => _t(
+        'Manage your structured workouts, blocks, and training protocols.',
+        'Gestiona tus rutinas estructuradas, bloques y protocolos de tiempo.',
+      );
+  static String get routinesCountSuffix => _t('ROUTINES', 'RUTINAS');
+  static String get routinesLoadError =>
+      _t('Could not load routines', 'No se pudieron cargar las rutinas');
+  static String get noRoutinesYet => _t('No routines yet', 'Aún no hay rutinas');
+  static String get noRoutinesHint => _t(
+        'Your saved training routines will appear here.',
+        'Tus rutinas de entrenamiento guardadas aparecerán aquí.',
+      );
+  static String get deleteRoutineTooltip =>
+      _t('Delete routine', 'Eliminar rutina');
+  static String get deleteRoutineDialogTitle =>
+      _t('Delete routine?', '¿Eliminar rutina?');
+  static String get deleteRoutineDialogBody => _t(
+        'This will permanently remove the routine and all of its workout blocks.',
+        'Esto eliminará permanentemente la rutina y todos sus bloques de entrenamiento.',
+      );
+  static String get cancelButton => _t('Cancel', 'Cancelar');
+  static String get deleteButton => _t('Delete', 'Eliminar');
+  static String get blocksLabel => _t('BLOCKS', 'BLOQUES');
+  static String get exercisesLabel => _t('EXERCISES', 'EJERCICIOS');
 
   // Routine Detail
-  static const String backToRoutines = 'Back to routines';
-  static const String setColumnLabel = 'SET';
-  static const String repsColumnLabel = 'REPS';
-  static const String weightColumnLabel = 'WEIGHT (KG)';
-  static const String addSetButton = 'Add set';
-  static const String saveChangesButton = 'Save';
-  static const String savedFeedback = 'Saved';
-  static const String removeExerciseTooltip = 'Remove exercise';
-  static const String addExerciseButton = 'Add exercise';
-  static const String addExerciseDialogTitle = 'Add exercise to block';
-  static const String emptyBlockHint = 'No exercises in this block yet.';
-  static const String routineNotFoundTitle = 'Routine not found';
-  static const String addBlockButton = 'Add block';
-  static const String addBlockDialogTitle = 'Add workout block';
-  static const String editBlockDialogTitle = 'Edit workout block';
-  static const String editBlockTooltip = 'Edit block';
-  static const String editRoutineTooltip = 'Edit routine';
-  static const String editRoutineDialogTitle = 'Edit routine details';
-  static const String blockNameLabel = 'Block name (optional)';
-  static const String blockNameHint = 'e.g. Primary Strength';
-  static const String groupingTypeLabel = 'Grouping type';
-  static const String timingProtocolLabel = 'Timing protocol';
-  static const String restSecondsLabel = 'Rest (sec)';
-  static const String intervalSecondsLabel = 'Interval (sec)';
-  static const String totalMinutesLabel = 'Total (min)';
-  static const String durationSecondsLabel = 'Duration (sec)';
-  static const String workSecondsLabel = 'Work (sec)';
-  static const String roundsLabel = 'Rounds';
-  static const String timeCapSecondsLabel = 'Time cap (sec)';
-  static const String removeBlockTooltip = 'Remove block';
-  static const String setsAssignedSuffix = 'SETS ASSIGNED';
-  static const String blockSetLimitReachedHint =
-      'All sets for this protocol are assigned. Reduce sets on another exercise to add more.';
+  static String get backToRoutines => _t('Back to routines', 'Volver a rutinas');
+  static String get setColumnLabel => _t('SET', 'SERIE');
+  static String get repsColumnLabel => _t('REPS', 'REPS');
+  static String get weightColumnLabel => _t('WEIGHT (KG)', 'PESO (KG)');
+  static String get addSetButton => _t('Add set', 'Añadir serie');
+  static String get saveChangesButton => _t('Save', 'Guardar');
+  static String get savedFeedback => _t('Saved', 'Guardado');
+  static String get removeExerciseTooltip =>
+      _t('Remove exercise', 'Quitar ejercicio');
+  static String get addExerciseButton => _t('Add exercise', 'Añadir ejercicio');
+  static String get addExerciseDialogTitle =>
+      _t('Add exercise to block', 'Añadir ejercicio al bloque');
+  static String get emptyBlockHint => _t(
+        'No exercises in this block yet.',
+        'Aún no hay ejercicios en este bloque.',
+      );
+  static String get routineNotFoundTitle =>
+      _t('Routine not found', 'Rutina no encontrada');
+  static String get addBlockButton => _t('Add block', 'Añadir bloque');
+  static String get addBlockDialogTitle =>
+      _t('Add workout block', 'Añadir bloque de entrenamiento');
+  static String get editBlockDialogTitle =>
+      _t('Edit workout block', 'Editar bloque de entrenamiento');
+  static String get editBlockTooltip => _t('Edit block', 'Editar bloque');
+  static String get editRoutineTooltip => _t('Edit routine', 'Editar rutina');
+  static String get editRoutineDialogTitle =>
+      _t('Edit routine details', 'Editar detalles de la rutina');
+  static String get blockNameLabel =>
+      _t('Block name (optional)', 'Nombre del bloque (opcional)');
+  static String get blockNameHint =>
+      _t('e.g. Primary Strength', 'ej. Fuerza principal');
+  static String get groupingTypeLabel =>
+      _t('Grouping type', 'Tipo de agrupación');
+  static String get timingProtocolLabel =>
+      _t('Timing protocol', 'Protocolo de tiempo');
+  static String get restSecondsLabel => _t('Rest (sec)', 'Descanso (seg)');
+  static String get intervalSecondsLabel =>
+      _t('Interval (sec)', 'Intervalo (seg)');
+  static String get totalMinutesLabel => _t('Total (min)', 'Total (min)');
+  static String get durationSecondsLabel =>
+      _t('Duration (sec)', 'Duración (seg)');
+  static String get workSecondsLabel => _t('Work (sec)', 'Trabajo (seg)');
+  static String get roundsLabel => _t('Rounds', 'Rondas');
+  static String get timeCapSecondsLabel =>
+      _t('Time cap (sec)', 'Tiempo límite (seg)');
+  static String get removeBlockTooltip =>
+      _t('Remove block', 'Eliminar bloque');
+  static String get setsAssignedSuffix =>
+      _t('SETS ASSIGNED', 'SERIES ASIGNADAS');
+  static String get blockSetLimitReachedHint => _t(
+        'All sets for this protocol are assigned. Reduce sets on another exercise to add more.',
+        'Todas las series de este protocolo están asignadas. Reduce series en otro ejercicio para añadir más.',
+      );
 
   // Create Routine
-  static const String newRoutineButton = 'New routine';
-  static const String createRoutineTitle = 'Create Routine';
-  static const String createRoutineSubtitle =
-      'Name your workout, configure blocks, and add exercises.';
-  static const String routineNameLabel = 'Routine name';
-  static const String routineNameHint = 'e.g. Push Day Hypertrophy';
-  static const String routineNameRequired = 'Routine name is required';
-  static const String routineDescriptionLabel = 'Description (optional)';
-  static const String routineDescriptionHint =
-      'Brief focus or notes for this training session';
-  static const String createRoutineButton = 'Create routine';
-  static const String noBlocksYetHint =
-      'Add your first workout block to start building this routine.';
+  static String get newRoutineButton => _t('New routine', 'Nueva rutina');
+  static String get createRoutineTitle => _t('Create Routine', 'Crear Rutina');
+  static String get createRoutineSubtitle => _t(
+        'Name your workout, configure blocks, and add exercises.',
+        'Pon nombre a tu entrenamiento, configura bloques y añade ejercicios.',
+      );
+  static String get routineNameLabel =>
+      _t('Routine name', 'Nombre de la rutina');
+  static String get routineNameHint =>
+      _t('e.g. Push Day Hypertrophy', 'ej. Empuje Hipertrofia');
+  static String get routineNameRequired =>
+      _t('Routine name is required', 'El nombre de la rutina es obligatorio');
+  static String get routineDescriptionLabel =>
+      _t('Description (optional)', 'Descripción (opcional)');
+  static String get routineDescriptionHint => _t(
+        'Brief focus or notes for this training session',
+        'Enfoque breve o notas para este entrenamiento',
+      );
+  static String get createRoutineButton => _t('Create routine', 'Crear rutina');
+  static String get noBlocksYetHint => _t(
+        'Add your first workout block to start building this routine.',
+        'Añade tu primer bloque para empezar a construir esta rutina.',
+      );
 
   // Active Workout Session
-  static const String startWorkoutButton = 'Start workout';
-  static const String startShortButton = 'Start';
-  static const String activeSessionBadge = 'LIVE SESSION';
-  static const String elapsedTimeLabel = 'ELAPSED';
-  static const String restTimerLabel = 'REST TIMER';
-  static const String restFinishedLabel = 'REST COMPLETE';
-  static const String skipRestButton = 'Skip';
+  static String get startWorkoutButton =>
+      _t('Start workout', 'Iniciar entrenamiento');
+  static String get startShortButton => _t('Start', 'Iniciar');
+  static String get activeSessionBadge => _t('LIVE SESSION', 'EN VIVO');
+  static String get elapsedTimeLabel => _t('ELAPSED', 'TIEMPO');
+  static String get restTimerLabel => _t('REST TIMER', 'DESCANSO');
+  static String get restFinishedLabel =>
+      _t('REST COMPLETE', 'DESCANSO COMPLETADO');
+  static String get skipRestButton => _t('Skip', 'Saltar');
   static const String addRest15Button = '+15s';
-  static const String setsProgressSuffix = 'SETS';
-  static const String completeSetTooltip = 'Mark set complete';
-  static const String uncompleteSetTooltip = 'Unlock set to edit';
-  static const String finishWorkoutButton = 'Finish workout';
-  static const String finishDialogTitle = 'Finish workout?';
-  static const String finishDialogBody =
-      'Confirm to wrap up this training session and save your workout log.';
-  static const String finishConfirmButton = 'Finish';
-  static const String uncompletedSetsDialogTitle = 'Uncompleted sets remaining';
-  static const String uncompletedSetsDialogBodySuffix =
-      'unchecked set(s) remaining. Only completed sets will be saved, and any unchecked sets will be excluded. Do you still want to finish?';
-  static const String finishAnywayButton = 'Finish anyway';
-  static const String syncRoutineDialogTitle = 'Save changes to routine?';
-  static const String syncRoutineDialogBody =
-      'Do you want to permanently update this routine with only the completed sets, reps, and weights from this session? Unchecked sets will be removed.';
-  static const String keepOriginalRoutineButton = 'Keep original';
-  static const String updateRoutineButton = 'Update routine';
-  static const String leaveSessionWarning =
-      'You have an active workout session. Reloading or closing this tab will discard your unsaved progress.';
-  static const String sessionNotFoundTitle = 'Workout session not found';
+  static String get setsProgressSuffix => _t('SETS', 'SERIES');
+  static String get completeSetTooltip =>
+      _t('Mark set complete', 'Marcar serie completada');
+  static String get uncompleteSetTooltip =>
+      _t('Unlock set to edit', 'Desbloquear serie para editar');
+  static String get finishWorkoutButton =>
+      _t('Finish workout', 'Finalizar entrenamiento');
+  static String get finishDialogTitle =>
+      _t('Finish workout?', '¿Finalizar entrenamiento?');
+  static String get finishDialogBody => _t(
+        'Confirm to wrap up this training session and save your workout log.',
+        'Confirma para terminar esta sesión y guardar tu registro de entrenamiento.',
+      );
+  static String get finishConfirmButton => _t('Finish', 'Finalizar');
+  static String get uncompletedSetsDialogTitle =>
+      _t('Uncompleted sets remaining', 'Quedan series sin completar');
+  static String get uncompletedSetsDialogBodySuffix => _t(
+        'unchecked set(s) remaining. Only completed sets will be saved, and any unchecked sets will be excluded. Do you still want to finish?',
+        'serie(s) sin marcar. Solo se guardarán las series completadas y las no marcadas se excluirán. ¿Quieres finalizar igualmente?',
+      );
+  static String get finishAnywayButton =>
+      _t('Finish anyway', 'Finalizar igual');
+  static String get syncRoutineDialogTitle =>
+      _t('Save changes to routine?', '¿Guardar cambios en la rutina?');
+  static String get syncRoutineDialogBody => _t(
+        'Do you want to permanently update this routine with only the completed sets, reps, and weights from this session? Unchecked sets will be removed.',
+        '¿Quieres actualizar permanentemente esta rutina solo con las series, repeticiones y pesos completados? Las series sin marcar se eliminarán.',
+      );
+  static String get keepOriginalRoutineButton =>
+      _t('Keep original', 'Mantener original');
+  static String get updateRoutineButton =>
+      _t('Update routine', 'Actualizar rutina');
+  static String get leaveSessionWarning => _t(
+        'You have an active workout session. Reloading or closing this tab will discard your unsaved progress.',
+        'Tienes un entrenamiento en curso. Recargar o cerrar esta pestaña descartará el progreso no guardado.',
+      );
+  static String get sessionNotFoundTitle =>
+      _t('Workout session not found', 'Sesión no encontrada');
 
   // Sessions History
-  static const String sessionsTitle = 'Workout Sessions';
-  static const String sessionsSubtitle =
-      'Review your completed training sessions and logged performance.';
-  static const String sessionsCountSuffix = 'SESSIONS';
-  static const String sessionsLoadError = 'Could not load sessions';
-  static const String noSessionsYet = 'No completed sessions yet';
-  static const String noSessionsHint =
-      'Start a routine and finish it to see your training history here.';
-  static const String noLoggedSetsHint = 'No completed sets logged in this session.';
+  static String get sessionsTitle =>
+      _t('Workout Sessions', 'Sesiones de Entrenamiento');
+  static String get sessionsSubtitle => _t(
+        'Review your completed training sessions and logged performance.',
+        'Revisa tus sesiones completadas y tu rendimiento registrado.',
+      );
+  static String get sessionsCountSuffix => _t('SESSIONS', 'SESIONES');
+  static String get sessionsLoadError =>
+      _t('Could not load sessions', 'No se pudieron cargar las sesiones');
+  static String get noSessionsYet =>
+      _t('No completed sessions yet', 'Aún no hay sesiones completadas');
+  static String get noSessionsHint => _t(
+        'Start a routine and finish it to see your training history here.',
+        'Inicia una rutina y finalízala para ver aquí tu historial.',
+      );
+  static String get noLoggedSetsHint => _t(
+        'No completed sets logged in this session.',
+        'No se registraron series completadas en esta sesión.',
+      );
 
   // Home Dashboard
-  static const String homeGreetingPrefix = 'Welcome back';
-  static const String homeSubtitle =
-      'Quick access to your training library, active routines, and performance stats.';
-  static const String quickAccessSectionTitle = 'Quick Access';
-  static const String quickExercisesDesc = 'Browse movements & form guides';
-  static const String quickRoutinesDesc = 'Build blocks & launch workouts';
-  static const String quickSessionsDesc = 'Review completed training logs';
-  static const String topExercisesTitle = 'Top Exercises';
-  static const String topExercisesSubtitle = 'Most practiced across completed sessions';
-  static const String noTopExercisesYet = 'No exercise stats yet';
-  static const String noTopExercisesHint =
-      'Complete your first workout session to track your most practiced movements.';
-  static const String recentRoutinesTitle = 'Recent Routines';
-  static const String recentRoutinesSubtitle = 'Jump straight into your latest plans';
-  static const String viewAllLink = 'View all';
-  static const String dashboardLoadError = 'Could not load dashboard summary';
+  static String get homeGreetingPrefix => _t('Welcome back', 'Hola de nuevo');
+  static String get homeSubtitle => _t(
+        'Quick access to your training library, active routines, and performance stats.',
+        'Acceso rápido a tu biblioteca de ejercicios, rutinas y estadísticas.',
+      );
+  static String get quickAccessSectionTitle =>
+      _t('Quick Access', 'Acceso rápido');
+  static String get quickExercisesDesc => _t(
+        'Browse movements & form guides',
+        'Explora ejercicios y guías visuales',
+      );
+  static String get quickRoutinesDesc => _t(
+        'Build blocks & launch workouts',
+        'Crea bloques e inicia entrenamientos',
+      );
+  static String get quickSessionsDesc => _t(
+        'Review completed training logs',
+        'Consulta tus sesiones completadas',
+      );
+  static String get topExercisesTitle =>
+      _t('Top Exercises', 'Ejercicios más practicados');
+  static String get topExercisesSubtitle => _t(
+        'Most practiced across completed sessions',
+        'Más realizados en tus sesiones completadas',
+      );
+  static String get noTopExercisesYet =>
+      _t('No exercise stats yet', 'Aún no hay estadísticas');
+  static String get noTopExercisesHint => _t(
+        'Complete your first workout session to track your most practiced movements.',
+        'Completa tu primera sesión para ver tus ejercicios más practicados.',
+      );
+  static String get recentRoutinesTitle =>
+      _t('Recent Routines', 'Rutinas recientes');
+  static String get recentRoutinesSubtitle => _t(
+        'Jump straight into your latest plans',
+        'Empieza directamente tus últimos planes',
+      );
+  static String get viewAllLink => _t('View all', 'Ver todas');
+  static String get dashboardLoadError => _t(
+        'Could not load dashboard summary',
+        'No se pudo cargar el resumen de inicio',
+      );
 
   // Profile
-  static const String profileTitle = 'Profile';
-  static const String profileSubtitle =
-      'Manage your account details, password, and active session.';
-  static const String accountDetailsSectionTitle = 'Account Details';
-  static const String saveProfileButton = 'Save changes';
-  static const String profileUpdatedMessage = 'Account details updated.';
-  static const String securitySectionTitle = 'Security & Session';
-  static const String currentPasswordLabel = 'Current password';
-  static const String currentPasswordRequired = 'Current password is required';
-  static const String passwordChangedMessage = 'Password updated successfully.';
-  static const String logOutButton = 'Log out';
-  static const String logOutHint =
-      'Sign out of this device and revoke your active refresh token.';
+  static String get profileTitle => _t('Profile', 'Perfil');
+  static String get profileSubtitle => _t(
+        'Manage your account details, password, and active session.',
+        'Gestiona los datos de tu cuenta, contraseña y sesión activa.',
+      );
+  static String get accountDetailsSectionTitle =>
+      _t('Account Details', 'Datos de la cuenta');
+  static String get saveProfileButton => _t('Save changes', 'Guardar cambios');
+  static String get profileUpdatedMessage =>
+      _t('Account details updated.', 'Datos de la cuenta actualizados.');
+  static String get securitySectionTitle =>
+      _t('Security & Session', 'Seguridad y sesión');
+  static String get currentPasswordLabel =>
+      _t('Current password', 'Contraseña actual');
+  static String get currentPasswordRequired => _t(
+        'Current password is required',
+        'La contraseña actual es obligatoria',
+      );
+  static String get passwordChangedMessage => _t(
+        'Password updated successfully.',
+        'Contraseña actualizada correctamente.',
+      );
+  static String get logOutButton => _t('Log out', 'Cerrar sesión');
+  static String get logOutHint => _t(
+        'Sign out of this device and revoke your active refresh token.',
+        'Cierra sesión en este dispositivo y revoca tu token de actualización activo.',
+      );
 
   // Trainer: Clients & Groups
-  static const String clientsGroupsTitle = 'Clients & Groups';
-  static const String clientsGroupsSubtitle =
-      'Manage your athletes, organize training groups, and review assigned sessions.';
-  static const String clientsTabLabel = 'Clients';
-  static const String groupsTabLabel = 'Groups';
-  static const String searchClientsHint = 'Search clients or groups...';
-  static const String newClientButton = 'New client';
-  static const String newGroupButton = 'New group';
-  static const String createClientDialogTitle = 'Add client';
-  static const String editClientDialogTitle = 'Edit client';
-  static const String clientNameLabel = 'Client name';
-  static const String clientNameRequired = 'Client name is required';
-  static const String clientEmailLabel = 'Email (optional)';
-  static const String clientNotesLabel = 'Notes (optional)';
-  static const String createGroupDialogTitle = 'Create group';
-  static const String editGroupDialogTitle = 'Edit group';
-  static const String groupNameLabel = 'Group name';
-  static const String groupNameRequired = 'Group name is required';
-  static const String groupMembersLabel = 'Assign clients';
-  static const String noClientsYet = 'No clients yet';
-  static const String noClientsHint =
-      'Add your first client to track personal training sessions.';
-  static const String noGroupsYet = 'No groups yet';
-  static const String noGroupsHint =
-      'Create a group to launch TV-mode group training sessions.';
-  static const String deleteClientDialogTitle = 'Delete client?';
-  static const String deleteClientDialogBody =
-      'This removes the client from your roster and any assigned groups.';
-  static const String deleteGroupDialogTitle = 'Delete group?';
-  static const String deleteGroupDialogBody =
-      'This removes the group without deleting its individual clients.';
-  static const String backToClients = 'Back to clients & groups';
-  static const String membersLabel = 'MEMBERS';
-  static const String sessionHistoryTitle = 'Session History';
+  static String get clientsGroupsTitle =>
+      _t('Clients & Groups', 'Clientes y Grupos');
+  static String get clientsGroupsSubtitle => _t(
+        'Manage your athletes, organize training groups, and review assigned sessions.',
+        'Gestiona tus clientes, organiza grupos y revisa sesiones asignadas.',
+      );
+  static String get clientsTabLabel => _t('Clients', 'Clientes');
+  static String get groupsTabLabel => _t('Groups', 'Grupos');
+  static String get searchClientsHint => _t(
+        'Search clients or groups...',
+        'Buscar clientes o grupos...',
+      );
+  static String get newClientButton => _t('New client', 'Nuevo cliente');
+  static String get newGroupButton => _t('New group', 'Nuevo grupo');
+  static String get createClientDialogTitle =>
+      _t('Add client', 'Añadir cliente');
+  static String get editClientDialogTitle =>
+      _t('Edit client', 'Editar cliente');
+  static String get clientNameLabel =>
+      _t('Client name', 'Nombre del cliente');
+  static String get clientNameRequired =>
+      _t('Client name is required', 'El nombre del cliente es obligatorio');
+  static String get clientEmailLabel =>
+      _t('Email (optional)', 'Correo electrónico (opcional)');
+  static String get clientNotesLabel =>
+      _t('Notes (optional)', 'Notas (opcional)');
+  static String get createGroupDialogTitle =>
+      _t('Create group', 'Crear grupo');
+  static String get editGroupDialogTitle => _t('Edit group', 'Editar grupo');
+  static String get groupNameLabel => _t('Group name', 'Nombre del grupo');
+  static String get groupNameRequired =>
+      _t('Group name is required', 'El nombre del grupo es obligatorio');
+  static String get groupMembersLabel =>
+      _t('Assign clients', 'Asignar clientes');
+  static String get noClientsYet => _t('No clients yet', 'Aún no hay clientes');
+  static String get noClientsHint => _t(
+        'Add your first client to track personal training sessions.',
+        'Añade tu primer cliente para registrar sesiones personales.',
+      );
+  static String get noGroupsYet => _t('No groups yet', 'Aún no hay grupos');
+  static String get noGroupsHint => _t(
+        'Create a group to launch TV-mode group training sessions.',
+        'Crea un grupo para lanzar sesiones grupales en modo TV.',
+      );
+  static String get deleteClientDialogTitle =>
+      _t('Delete client?', '¿Eliminar cliente?');
+  static String get deleteClientDialogBody => _t(
+        'This removes the client from your roster and any assigned groups.',
+        'Esto elimina al cliente de tu lista y de cualquier grupo asignado.',
+      );
+  static String get deleteGroupDialogTitle =>
+      _t('Delete group?', '¿Eliminar grupo?');
+  static String get deleteGroupDialogBody => _t(
+        'This removes the group without deleting its individual clients.',
+        'Esto elimina el grupo sin borrar a sus clientes individuales.',
+      );
+  static String get backToClients =>
+      _t('Back to clients & groups', 'Volver a clientes y grupos');
+  static String get membersLabel => _t('MEMBERS', 'MIEMBROS');
+  static String get sessionHistoryTitle =>
+      _t('Session History', 'Historial de sesiones');
 
   // Sessions Filters (Trainer/Admin)
-  static const String filterAll = 'All';
-  static const String filterPersonal = 'Personal';
-  static const String filterClients = 'Clients';
-  static const String filterGroups = 'Groups';
-  static const String allClientsOption = 'All clients';
-  static const String allGroupsOption = 'All groups';
+  static String get filterAll => _t('All', 'Todas');
+  static String get filterPersonal => _t('Personal', 'Personales');
+  static String get filterClients => _t('Clients', 'Clientes');
+  static String get filterGroups => _t('Groups', 'Grupos');
+  static String get allClientsOption =>
+      _t('All clients', 'Todos los clientes');
+  static String get allGroupsOption => _t('All groups', 'Todos los grupos');
 
   // Start Workout Mode Selector & Group TV Mode
-  static const String chooseSessionModeTitle = 'Choose workout mode';
-  static const String modeNormalTitle = 'Normal';
-  static const String modeNormalDesc =
-      'Track your own session with full editable sets, reps, and weights.';
-  static const String modePersonalTitle = 'Personal Training';
-  static const String modePersonalDesc =
-      'Assign to 1 client and log their real sets, reps, and weights.';
-  static const String modeGroupTitle = 'Group Training (TV Mode)';
-  static const String modeGroupDesc =
-      'Read-only big-screen timer & exercise display for a training group.';
-  static const String selectClientLabel = 'Select client';
-  static const String selectGroupLabel = 'Select group';
-  static const String noClientsAvailableHint =
-      'Create a client first in Clients & Groups.';
-  static const String noGroupsAvailableHint =
-      'Create a group first in Clients & Groups.';
-  static const String launchSessionButton = 'Start session';
-  static const String tvModeWorkPhase = 'WORK';
-  static const String tvModeRestPhase = 'REST';
-  static const String tvModeUpNext = 'UP NEXT';
-  static const String tvModePlayButton = 'Play';
-  static const String tvModePauseButton = 'Pause';
-  static const String tvModeNextButton = 'Next';
-  static const String tvModeFinishButton = 'Finish';
-  static const String tvModeLastExercise = 'Final exercise — finish strong!';
+  static String get chooseSessionModeTitle =>
+      _t('Choose workout mode', 'Elige modo de entrenamiento');
+  static String get modeNormalTitle => _t('Normal', 'Normal');
+  static String get modeNormalDesc => _t(
+        'Track your own session with full editable sets, reps, and weights.',
+        'Registra tu propia sesión editando series, repeticiones y pesos.',
+      );
+  static String get modePersonalTitle =>
+      _t('Personal Training', 'Entrenamiento personal');
+  static String get modePersonalDesc => _t(
+        'Assign to 1 client and log their real sets, reps, and weights.',
+        'Asigna a 1 cliente y registra sus series, repeticiones y pesos reales.',
+      );
+  static String get modeGroupTitle =>
+      _t('Group Training (TV Mode)', 'Entrenamiento grupal (Modo TV)');
+  static String get modeGroupDesc => _t(
+        'Read-only big-screen timer & exercise display for a training group.',
+        'Vista de pantalla grande solo lectura con temporizador y ejercicio para un grupo.',
+      );
+  static String get selectClientLabel =>
+      _t('Select client', 'Seleccionar cliente');
+  static String get selectGroupLabel =>
+      _t('Select group', 'Seleccionar grupo');
+  static String get noClientsAvailableHint => _t(
+        'Create a client first in Clients & Groups.',
+        'Crea primero un cliente en Clientes y Grupos.',
+      );
+  static String get noGroupsAvailableHint => _t(
+        'Create a group first in Clients & Groups.',
+        'Crea primero un grupo en Clientes y Grupos.',
+      );
+  static String get launchSessionButton =>
+      _t('Start session', 'Iniciar sesión');
+  static String get tvModeWorkPhase => _t('WORK', 'TRABAJO');
+  static String get tvModeRestPhase => _t('REST', 'DESCANSO');
+  static String get tvModeUpNext => _t('UP NEXT', 'SIGUIENTE');
+  static String get tvModePlayButton => _t('Play', 'Reanudar');
+  static String get tvModePauseButton => _t('Pause', 'Pausar');
+  static String get tvModeNextButton => _t('Next', 'Siguiente');
+  static String get tvModeFinishButton => _t('Finish', 'Finalizar');
+  static String get tvModeLastExercise => _t(
+        'Final exercise — finish strong!',
+        'Último ejercicio — ¡termina fuerte!',
+      );
+  static String get cancelWorkoutButton =>
+      _t('Cancel workout', 'Cancelar entrenamiento');
+  static String get cancelWorkoutDialogTitle =>
+      _t('Cancel workout?', '¿Cancelar entrenamiento?');
+  static String get cancelWorkoutDialogBody => _t(
+        'Your progress in this session will be discarded and not saved.',
+        'El progreso de esta sesión se descartará y no se guardará.',
+      );
+  static String get keepTrainingButton =>
+      _t('Keep training', 'Seguir entrenando');
+  static String get discardSessionButton =>
+      _t('Discard session', 'Descartar sesión');
+
+  // Domain enum labels
+  static String muscleGroup(String raw) {
+    final key = raw.toLowerCase();
+    if (!isEs) return _titleCase(raw);
+    return switch (key) {
+      'chest' => 'Pecho',
+      'back' => 'Espalda',
+      'shoulders' => 'Hombros',
+      'biceps' => 'Bíceps',
+      'triceps' => 'Tríceps',
+      'forearms' => 'Antebrazos',
+      'quads' || 'quadriceps' => 'Cuádriceps',
+      'hamstrings' => 'Isquiotibiales',
+      'glutes' => 'Glúteos',
+      'calves' => 'Gemelos',
+      'legs' => 'Piernas',
+      'core' || 'abs' => 'Core',
+      'full_body' => 'Cuerpo completo',
+      _ => _titleCase(raw),
+    };
+  }
+
+  static String equipment(String raw) {
+    final key = raw.toLowerCase();
+    if (!isEs) return _titleCase(raw);
+    return switch (key) {
+      'barbell' => 'Barra',
+      'dumbbell' || 'dumbbells' => 'Mancuernas',
+      'kettlebell' => 'Kettlebell',
+      'cable' => 'Polea',
+      'machine' => 'Máquina',
+      'bodyweight' => 'Peso corporal',
+      'pull_up_bar' => 'Barra dominadas',
+      'resistance_band' => 'Banda elástica',
+      'bench' => 'Banco',
+      'ez_bar' => 'Barra Z',
+      _ => _titleCase(raw),
+    };
+  }
+
+  static String exerciseType(String raw) {
+    final key = raw.toLowerCase();
+    if (!isEs) return _titleCase(raw);
+    return switch (key) {
+      'compound' => 'Compuesto',
+      'isolation' => 'Aislamiento',
+      'cardio' => 'Cardio',
+      'plyometric' => 'Pliométrico',
+      _ => _titleCase(raw),
+    };
+  }
+
+  static String groupingType(String raw) {
+    final key = raw.toLowerCase();
+    if (!isEs) return _titleCase(raw);
+    return switch (key) {
+      'straight_set' => 'Serie convencional',
+      'superset' => 'Superserie',
+      'circuit' => 'Circuito',
+      _ => _titleCase(raw),
+    };
+  }
+
+  static String exerciseName(String slug, String fallbackName) {
+    if (!isEs) return fallbackName;
+    return switch (slug.toLowerCase()) {
+      'barbell-back-squat' => 'Sentadilla con barra',
+      'conventional-deadlift' => 'Peso muerto convencional',
+      'barbell-bench-press' => 'Press de banca con barra',
+      'pull-up' => 'Dominadas',
+      'standing-overhead-press' => 'Press militar con barra',
+      'bent-over-barbell-row' => 'Remo con barra',
+      'bulgarian-split-squat' => 'Sentadilla búlgara',
+      'romanian-deadlift' => 'Peso muerto rumano',
+      'parallel-bar-dips' => 'Fondos en paralelas',
+      'kettlebell-swing' => 'Swing con kettlebell',
+      'barbell-bicep-curl' => 'Curl de bíceps con barra',
+      'leg-extension' => 'Extensión de cuádriceps',
+      'seated-leg-curl' => 'Curl femoral sentado',
+      'dumbbell-lateral-raise' => 'Elevaciones laterales con mancuernas',
+      'cable-tricep-pushdown' => 'Extensión de tríceps en polea',
+      'cable-chest-fly' => 'Cruces en polea',
+      'standing-calf-raise' => 'Elevación de gemelos de pie',
+      'cable-face-pull' => 'Face pull en polea',
+      'hanging-leg-raise' => 'Elevación de piernas colgado',
+      'dumbbell-hammer-curl' => 'Curl martillo con mancuernas',
+      _ => fallbackName,
+    };
+  }
+
+  static String? exerciseDescription(String slug, String? fallback) {
+    if (!isEs) return fallback;
+    return switch (slug.toLowerCase()) {
+      'barbell-back-squat' =>
+        'Ejercicio compuesto fundamental de tren inferior enfocado en cuádriceps, glúteos y estabilidad del core.',
+      'conventional-deadlift' =>
+        'Bisagra de cadera completa de cadena posterior levantando la barra desde el suelo hasta el bloqueo.',
+      'barbell-bench-press' =>
+        'Movimiento compuesto de empuje horizontal para pectoral, deltoides anterior y tríceps.',
+      'pull-up' =>
+        'Tracción vertical con peso corporal que desarrolla la amplitud dorsal, espalda alta y agarre.',
+      'standing-overhead-press' =>
+        'Empuje vertical estricto con barra que fortalece hombros, tríceps y estabilidad del tronco.',
+      'bent-over-barbell-row' =>
+        'Tracción horizontal que trabaja espalda media, dorsales, deltoides posterior y bíceps.',
+      'bulgarian-split-squat' =>
+        'Sentadilla unilateral con mancuernas y pie trasero elevado para hipertrofia de cuádriceps y glúteos.',
+      'romanian-deadlift' =>
+        'Variante de bisagra de cadera que prioriza el estiramiento excéntrico de isquiotibiales y extensión de glúteos.',
+      'parallel-bar-dips' =>
+        'Ejercicio compuesto de empuje con peso corporal enfocado en pectoral inferior, hombros anteriores y tríceps.',
+      'kettlebell-swing' =>
+        'Movimiento explosivo de bisagra de cadera para acondicionamiento que activa glúteos, isquiotibiales y core.',
+      'barbell-bicep-curl' =>
+        'Ejercicio clásico de aislamiento de flexión de codo para trabajar ambas cabezas del bíceps.',
+      'leg-extension' =>
+        'Extensión de rodilla en máquina que aísla los cuádriceps con contracción completa.',
+      'seated-leg-curl' =>
+        'Flexión de rodilla en máquina que aísla los isquiotibiales desde una posición estirada.',
+      'dumbbell-lateral-raise' =>
+        'Ejercicio de aislamiento de abducción de hombro centrado en el deltoides lateral.',
+      'cable-tricep-pushdown' =>
+        'Extensión de codo en polea con tensión constante enfocada en los tríceps.',
+      'cable-chest-fly' =>
+        'Aducción horizontal en polea que mantiene tensión máxima en todo el recorrido del pectoral.',
+      'standing-calf-raise' =>
+        'Flexión plantar de pie enfocada en el gemelo con estiramiento completo en la parte baja.',
+      'cable-face-pull' =>
+        'Tracción con rotación externa en polea para deltoides posterior, romboides y salud del manguito rotador.',
+      'hanging-leg-raise' =>
+        'Flexión de tronco colgado de barra para fortalecer el abdomen inferior y el control de cadera.',
+      'dumbbell-hammer-curl' =>
+        'Curl con agarre neutro que aísla el braquial, braquiorradial y la cabeza larga del bíceps.',
+      _ => fallback,
+    };
+  }
+
+  static String timingProtocol(String raw) {
+    return switch (raw.toLowerCase()) {
+      'emom' => 'EMOM',
+      'amrap' => 'AMRAP',
+      'tabata' => 'Tabata',
+      'for_time' => isEs ? 'Por tiempo' : 'For Time',
+      'fixed_rest' => isEs ? 'Descanso fijo' : 'Fixed Rest',
+      _ => _titleCase(raw),
+    };
+  }
+
+  static String _titleCase(String raw) {
+    return raw
+        .split('_')
+        .where((p) => p.isNotEmpty)
+        .map((p) => '${p[0].toUpperCase()}${p.substring(1)}')
+        .join(' ');
+  }
 }

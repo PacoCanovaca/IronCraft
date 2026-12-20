@@ -192,7 +192,7 @@ class _StartWorkoutModeDialogState
                     key: const Key('mode_client_dropdown'),
                     initialValue: _selectedClientId,
                     dropdownColor: tokens.card,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: AppStrings.selectClientLabel,
                     ),
                     items: [
@@ -228,7 +228,7 @@ class _StartWorkoutModeDialogState
                     key: const Key('mode_group_dropdown'),
                     initialValue: _selectedGroupId,
                     dropdownColor: tokens.card,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: AppStrings.selectGroupLabel,
                     ),
                     items: [
@@ -246,13 +246,13 @@ class _StartWorkoutModeDialogState
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-          child: const Text(AppStrings.cancelButton),
+          child: Text(AppStrings.cancelButton),
         ),
         ElevatedButton.icon(
           key: const Key('confirm_start_mode_button'),
           onPressed: canStart ? () => _confirm(clients, groups) : null,
           icon: const Icon(Icons.play_arrow_rounded, size: 18),
-          label: const Text(AppStrings.launchSessionButton),
+          label: Text(AppStrings.launchSessionButton),
           style: ElevatedButton.styleFrom(minimumSize: const Size(130, 42)),
         ),
       ],

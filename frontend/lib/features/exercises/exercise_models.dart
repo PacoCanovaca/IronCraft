@@ -1,3 +1,5 @@
+import 'package:ironcraft/core/l10n/app_strings.dart';
+
 class Exercise {
   const Exercise({
     required this.id,
@@ -32,17 +34,12 @@ class Exercise {
     return url;
   }
 
-  String get muscleGroupLabel => _formatEnum(muscleGroup);
-  String get equipmentLabel => _formatEnum(equipment);
-  String get exerciseTypeLabel => _formatEnum(exerciseType);
-
-  static String _formatEnum(String value) {
-    return value
-        .split('_')
-        .where((part) => part.isNotEmpty)
-        .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
-        .join(' ');
-  }
+  String get displayName => AppStrings.exerciseName(slug, name);
+  String? get displayDescription =>
+      AppStrings.exerciseDescription(slug, description);
+  String get muscleGroupLabel => AppStrings.muscleGroup(muscleGroup);
+  String get equipmentLabel => AppStrings.equipment(equipment);
+  String get exerciseTypeLabel => AppStrings.exerciseType(exerciseType);
 
   factory Exercise.fromJson(Map<String, dynamic> json) {
     return Exercise(

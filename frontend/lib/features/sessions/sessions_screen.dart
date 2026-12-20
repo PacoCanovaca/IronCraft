@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
@@ -62,6 +63,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final user = ref.watch(authProvider).user;
@@ -191,7 +193,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
                         ElevatedButton(
                           onPressed: () =>
                               ref.invalidate(workoutSessionsProvider),
-                          child: const Text(AppStrings.retryButton),
+                          child: Text(AppStrings.retryButton),
                         ),
                       ],
                     ),
@@ -339,7 +341,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
               hint: AppStrings.allClientsOption,
               tokens: tokens,
               items: [
-                const DropdownMenuItem<String?>(
+                DropdownMenuItem<String?>(
                   value: null,
                   child: Text(AppStrings.allClientsOption),
                 ),
@@ -361,7 +363,7 @@ class _SessionsScreenState extends ConsumerState<SessionsScreen> {
               hint: AppStrings.allGroupsOption,
               tokens: tokens,
               items: [
-                const DropdownMenuItem<String?>(
+                DropdownMenuItem<String?>(
                   value: null,
                   child: Text(AppStrings.allGroupsOption),
                 ),
@@ -734,7 +736,7 @@ class SessionHistoryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      summary?.name ?? first.exerciseId,
+                      summary?.displayName ?? first.exerciseId,
                       style: AppTypography.title.copyWith(fontSize: 14),
                     ),
                     const SizedBox(height: 2),

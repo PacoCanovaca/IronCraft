@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/features/dashboard/dashboard_provider.dart';
 import 'package:ironcraft/features/routines/routine_models.dart';
@@ -218,13 +219,13 @@ class _GroupTvSessionScreenState extends ConsumerState<GroupTvSessionScreen> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-            child: const Text(AppStrings.cancelButton),
+            child: Text(AppStrings.cancelButton),
           ),
           ElevatedButton(
             key: const Key('confirm_tv_finish_button'),
             onPressed: () => Navigator.of(dialogContext).pop(true),
             style: ElevatedButton.styleFrom(minimumSize: const Size(100, 42)),
-            child: const Text(AppStrings.finishConfirmButton),
+            child: Text(AppStrings.finishConfirmButton),
           ),
         ],
       ),
@@ -272,8 +273,58 @@ class _GroupTvSessionScreenState extends ConsumerState<GroupTvSessionScreen> {
     }
   }
 
+  Future<void> _handleCancel() async {
+    if (_finishing) return;
+    final tokens =
+        Theme.of(context).extension<AppThemeTokens>() ?? AppThemeTokens.dark;
+
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const Key('tv_cancel_dialog'),
+        backgroundColor: tokens.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          side: BorderSide(color: AppColors.error.withValues(alpha: 0.5)),
+        ),
+        title: Text(
+          AppStrings.cancelWorkoutDialogTitle,
+          style: AppTypography.title,
+        ),
+        content: Text(
+          AppStrings.cancelWorkoutDialogBody,
+          style: AppTypography.body,
+        ),
+        actions: [
+          TextButton(
+            key: const Key('tv_keep_training_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            style:
+                TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+            child: Text(AppStrings.keepTrainingButton),
+          ),
+          ElevatedButton(
+            key: const Key('tv_confirm_discard_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(120, 42),
+            ),
+            child: Text(AppStrings.discardSessionButton),
+          ),
+        ],
+      ),
+    );
+    if (discard != true || !mounted) return;
+    _removeBeforeUnload?.call();
+    _removeBeforeUnload = null;
+    context.go('/routines');
+  }
+
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final tokens =
         Theme.of(context).extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final routineAsync = ref.watch(routineDetailProvider(widget.routineId));
@@ -342,7 +393,7 @@ class _GroupTvSessionScreenState extends ConsumerState<GroupTvSessionScreen> {
                               ),
                             ),
                             child: Text(
-                              'GROUP · ${(widget.groupName ?? 'GROUP').toUpperCase()}',
+                              '${AppStrings.isEs ? 'GRUPO' : 'GROUP'} · ${(widget.groupName ?? (AppStrings.isEs ? 'GRUPO' : 'GROUP')).toUpperCase()}',
                               style: AppTypography.mono.copyWith(
                                 fontSize: 12,
                                 color: tokens.warning,
@@ -440,7 +491,7 @@ class _GroupTvSessionScreenState extends ConsumerState<GroupTvSessionScreen> {
                       child: Column(
                         children: [
                           Text(
-                            '${current.block.groupingLabel.toUpperCase()} · ${current.block.protocolLabel.toUpperCase()} · SET ${current.setNumber}/${current.totalSets}',
+                            '${current.block.groupingLabel.toUpperCase()} · ${current.block.protocolLabel.toUpperCase()} · ${AppStrings.setColumnLabel} ${current.setNumber}/${current.totalSets}',
                             style: AppTypography.mono.copyWith(
                               fontSize: 13,
                               color: AppColors.textSecondary,
@@ -449,7 +500,7 @@ class _GroupTvSessionScreenState extends ConsumerState<GroupTvSessionScreen> {
                           ),
                           const SizedBox(height: 10),
                           Text(
-                            current.exercise.exercise?.name ??
+                            current.exercise.exercise?.displayName ??
                                 current.exercise.exerciseId,
                             key: const Key('tv_current_exercise_name'),
                             style: AppTypography.title.copyWith(
@@ -499,7 +550,7 @@ class _GroupTvSessionScreenState extends ConsumerState<GroupTvSessionScreen> {
                         Expanded(
                           child: Text(
                             next != null
-                                ? '${next.exercise.exercise?.name ?? next.exercise.exerciseId} (Set ${next.setNumber}/${next.totalSets})'
+                                ? '${next.exercise.exercise?.displayName ?? next.exercise.exerciseId} (${AppStrings.isEs ? 'Serie' : 'Set'} ${next.setNumber}/${next.totalSets})'
                                 : AppStrings.tvModeLastExercise,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -512,7 +563,7 @@ class _GroupTvSessionScreenState extends ConsumerState<GroupTvSessionScreen> {
 
                   const Spacer(),
 
-                  // Minimal large controls: Play/Pause, Next, Finish
+                  // Minimal large controls: Play/Pause, Next (hidden on last set), Finish, Cancel
                   Wrap(
                     alignment: WrapAlignment.center,
                     spacing: 14,
@@ -537,14 +588,31 @@ class _GroupTvSessionScreenState extends ConsumerState<GroupTvSessionScreen> {
                           minimumSize: const Size(148, 54),
                         ),
                       ),
+                      if (_steps.isNotEmpty && _stepIndex < _steps.length - 1)
+                        OutlinedButton.icon(
+                          key: const Key('tv_next_button'),
+                          onPressed: _handleNext,
+                          icon: const Icon(Icons.skip_next_rounded, size: 24),
+                          label: Text(AppStrings.tvModeNextButton),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.textPrimary,
+                            side: BorderSide(color: tokens.border),
+                            minimumSize: const Size(136, 54),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(AppRadius.md),
+                            ),
+                          ),
+                        ),
                       OutlinedButton.icon(
-                        key: const Key('tv_next_button'),
-                        onPressed: _steps.isEmpty ? null : _handleNext,
-                        icon: const Icon(Icons.skip_next_rounded, size: 24),
-                        label: const Text(AppStrings.tvModeNextButton),
+                        key: const Key('tv_finish_button'),
+                        onPressed: _finishing ? null : _handleFinish,
+                        icon: const Icon(Icons.flag_rounded, size: 22),
+                        label: Text(AppStrings.tvModeFinishButton),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.textPrimary,
-                          side: BorderSide(color: tokens.border),
+                          foregroundColor: AppColors.brand,
+                          side: BorderSide(
+                            color: AppColors.brand.withValues(alpha: 0.65),
+                          ),
                           minimumSize: const Size(136, 54),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -552,10 +620,10 @@ class _GroupTvSessionScreenState extends ConsumerState<GroupTvSessionScreen> {
                         ),
                       ),
                       OutlinedButton.icon(
-                        key: const Key('tv_finish_button'),
-                        onPressed: _finishing ? null : _handleFinish,
-                        icon: const Icon(Icons.flag_rounded, size: 22),
-                        label: const Text(AppStrings.tvModeFinishButton),
+                        key: const Key('tv_cancel_button'),
+                        onPressed: _finishing ? null : _handleCancel,
+                        icon: const Icon(Icons.close_rounded, size: 22),
+                        label: Text(AppStrings.cancelButton),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.error,
                           side: BorderSide(

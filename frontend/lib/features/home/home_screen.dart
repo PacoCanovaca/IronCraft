@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ironcraft/core/config/app_config.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:ironcraft/features/health/health_provider.dart';
@@ -11,6 +12,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final authState = ref.watch(authProvider);
@@ -99,7 +101,7 @@ class HomeScreen extends ConsumerWidget {
                               onPressed: () =>
                                   ref.read(authProvider.notifier).logout(),
                               icon: const Icon(Icons.logout_rounded, size: 18),
-                              label: const Text(AppStrings.signOutButton),
+                              label: Text(AppStrings.signOutButton),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.textPrimary,
                                 side: BorderSide(color: tokens.border),
@@ -153,7 +155,7 @@ class HomeScreen extends ConsumerWidget {
                             child: ElevatedButton(
                               key: const Key('refresh_health_button'),
                               onPressed: () => ref.invalidate(healthProvider),
-                              child: const Text(AppStrings.checkApiButton),
+                              child: Text(AppStrings.checkApiButton),
                             ),
                           ),
                         ),

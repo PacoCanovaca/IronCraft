@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
 import 'package:ironcraft/features/dashboard/dashboard_provider.dart';
@@ -423,7 +424,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
             key: const Key('cancel_finish_workout_button'),
             onPressed: () => Navigator.of(dialogContext).pop(false),
             style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-            child: const Text(AppStrings.cancelButton),
+            child: Text(AppStrings.cancelButton),
           ),
           ElevatedButton(
             key: const Key('confirm_finish_workout_button'),
@@ -442,41 +443,46 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     if (confirmFinish != true || !mounted) return;
 
     // 2) Ask if completed sets should permanently update the routine
-    final syncChoice = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        key: const Key('sync_routine_dialog'),
-        backgroundColor: tokens.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(tokens.cardRadius),
-          side: BorderSide(color: tokens.border),
-        ),
-        title: Text(
-          AppStrings.syncRoutineDialogTitle,
-          style: AppTypography.title,
-        ),
-        content: Text(
-          AppStrings.syncRoutineDialogBody,
-          style: AppTypography.body,
-        ),
-        actions: [
-          TextButton(
-            key: const Key('keep_original_routine_button'),
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-            child: const Text(AppStrings.keepOriginalRoutineButton),
+    //    (skip for personal_training: client logs never mutate generic routines)
+    bool syncChoice = false;
+    if (widget.sessionMode != 'personal_training') {
+      final choice = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          key: const Key('sync_routine_dialog'),
+          backgroundColor: tokens.card,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(tokens.cardRadius),
+            side: BorderSide(color: tokens.border),
           ),
-          ElevatedButton(
-            key: const Key('update_routine_changes_button'),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            style: ElevatedButton.styleFrom(minimumSize: const Size(130, 42)),
-            child: const Text(AppStrings.updateRoutineButton),
+          title: Text(
+            AppStrings.syncRoutineDialogTitle,
+            style: AppTypography.title,
           ),
-        ],
-      ),
-    );
-
-    if (syncChoice == null || !mounted) return;
+          content: Text(
+            AppStrings.syncRoutineDialogBody,
+            style: AppTypography.body,
+          ),
+          actions: [
+            TextButton(
+              key: const Key('keep_original_routine_button'),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              style:
+                  TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+              child: Text(AppStrings.keepOriginalRoutineButton),
+            ),
+            ElevatedButton(
+              key: const Key('update_routine_changes_button'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              style: ElevatedButton.styleFrom(minimumSize: const Size(130, 42)),
+              child: Text(AppStrings.updateRoutineButton),
+            ),
+          ],
+        ),
+      );
+      if (choice == null || !mounted) return;
+      syncChoice = choice;
+    }
 
     setState(() {
       _finishing = true;
@@ -520,6 +526,56 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
     }
   }
 
+  Future<void> _handleCancelWorkout() async {
+    if (_finishing) return;
+    final tokens =
+        Theme.of(context).extension<AppThemeTokens>() ?? AppThemeTokens.dark;
+
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: const Key('cancel_workout_dialog'),
+        backgroundColor: tokens.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.cardRadius),
+          side: BorderSide(color: AppColors.error.withValues(alpha: 0.5)),
+        ),
+        title: Text(
+          AppStrings.cancelWorkoutDialogTitle,
+          style: AppTypography.title,
+        ),
+        content: Text(
+          AppStrings.cancelWorkoutDialogBody,
+          style: AppTypography.body,
+        ),
+        actions: [
+          TextButton(
+            key: const Key('keep_training_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            style:
+                TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+            child: Text(AppStrings.keepTrainingButton),
+          ),
+          ElevatedButton(
+            key: const Key('confirm_discard_session_button'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+              minimumSize: const Size(120, 42),
+            ),
+            child: Text(AppStrings.discardSessionButton),
+          ),
+        ],
+      ),
+    );
+
+    if (discard != true || !mounted) return;
+    _removeBeforeUnloadGuard?.call();
+    _removeBeforeUnloadGuard = null;
+    context.go('/routines');
+  }
+
   List<_SessionBlockGroup> _groupLogs() {
     final Map<String, List<SessionLogModel>> byBlockId = {};
     final List<String> blockOrder = [];
@@ -560,6 +616,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final routineAsync = ref.watch(routineDetailProvider(widget.routineId));
@@ -589,7 +646,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: () => context.go('/routines'),
-                      child: const Text(AppStrings.backToRoutines),
+                      child: Text(AppStrings.backToRoutines),
                     ),
                   ],
                 ),
@@ -820,9 +877,29 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                                 ),
                               )
                             : const Icon(Icons.flag_rounded, size: 18),
-                        label: const Text(AppStrings.finishWorkoutButton),
+                        label: Text(AppStrings.finishWorkoutButton),
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 52),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Semantics(
+                      identifier: 'cancel-workout-button',
+                      child: OutlinedButton.icon(
+                        key: const Key('cancel_workout_button'),
+                        onPressed: _finishing ? null : _handleCancelWorkout,
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        label: Text(AppStrings.cancelWorkoutButton),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.error,
+                          side: BorderSide(
+                            color: AppColors.error.withValues(alpha: 0.55),
+                          ),
+                          minimumSize: const Size(double.infinity, 48),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.md),
+                          ),
                         ),
                       ),
                     ),
@@ -899,7 +976,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                   minimumSize: const Size(44, 30),
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
-                child: const Text(AppStrings.addRest15Button),
+                child: Text(AppStrings.addRest15Button),
               ),
               const SizedBox(width: 4),
               TextButton(
@@ -910,7 +987,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                   minimumSize: const Size(44, 30),
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
-                child: const Text(AppStrings.skipRestButton),
+                child: Text(AppStrings.skipRestButton),
               ),
             ],
           ),
@@ -1035,7 +1112,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      summary?.name ?? first.exerciseId,
+                      summary?.displayName ?? first.exerciseId,
                       style: AppTypography.title.copyWith(fontSize: 15),
                     ),
                     if (summary != null)
@@ -1098,7 +1175,7 @@ class _ActiveSessionScreenState extends ConsumerState<ActiveSessionScreen> {
               key: Key('session_add_set_${first.orderIndex}_${first.exerciseId}'),
               onPressed: () => _addSetForExercise(exerciseLogs),
               icon: const Icon(Icons.add_rounded, size: 16),
-              label: const Text(AppStrings.addSetButton),
+              label: Text(AppStrings.addSetButton),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.textPrimary,
                 side: BorderSide(color: tokens.border),

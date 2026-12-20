@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
 import 'package:ironcraft/features/dashboard/dashboard_provider.dart';
@@ -234,6 +235,7 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final routineAsync = ref.watch(routineDetailProvider(widget.routineId));
@@ -260,7 +262,7 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
                     const SizedBox(height: 12),
                     ElevatedButton(
                       onPressed: () => context.go('/routines'),
-                      child: const Text(AppStrings.backToRoutines),
+                      child: Text(AppStrings.backToRoutines),
                     ),
                   ],
                 ),
@@ -305,7 +307,7 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
                       key: const Key('back_to_routines_button'),
                       onPressed: () => context.go('/routines'),
                       icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                      label: const Text(AppStrings.backToRoutines),
+                      label: Text(AppStrings.backToRoutines),
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 8,
@@ -334,7 +336,7 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
                           key: const Key('start_workout_detail_button'),
                           onPressed: _saving ? null : () => _startWorkout(routine),
                           icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                          label: const Text(AppStrings.startWorkoutButton),
+                          label: Text(AppStrings.startWorkoutButton),
                           style: ElevatedButton.styleFrom(
                             minimumSize: const Size(0, 40),
                             padding: const EdgeInsets.symmetric(
@@ -442,7 +444,7 @@ class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
                     key: const Key('add_block_button'),
                     onPressed: _saving ? null : _openAddBlockModal,
                     icon: const Icon(Icons.layers_outlined, size: 18),
-                    label: const Text(AppStrings.addBlockButton),
+                    label: Text(AppStrings.addBlockButton),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.brand,
                       padding: const EdgeInsets.symmetric(

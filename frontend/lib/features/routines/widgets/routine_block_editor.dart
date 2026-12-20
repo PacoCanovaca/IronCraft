@@ -190,7 +190,7 @@ class WorkoutBlockCard extends StatelessWidget {
                   key: Key('add_exercise_block_$blockIndex'),
                   onPressed: (saving || !canAddMoreSets) ? null : onAddExercise,
                   icon: const Icon(Icons.add_rounded, size: 18),
-                  label: const Text(AppStrings.addExerciseButton),
+                  label: Text(AppStrings.addExerciseButton),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.brand,
                     side: BorderSide(
@@ -430,7 +430,7 @@ class _ExpandableBlockExerciseTileState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            summary?.name ?? item.exerciseId,
+                            summary?.displayName ?? item.exerciseId,
                             style: AppTypography.title.copyWith(fontSize: 15),
                           ),
                           const SizedBox(height: 3),
@@ -653,7 +653,7 @@ class _ExpandableBlockExerciseTileState
                                   ? null
                                   : _addSet,
                               icon: const Icon(Icons.add_rounded, size: 16),
-                              label: const Text(AppStrings.addSetButton),
+                              label: Text(AppStrings.addSetButton),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppColors.textPrimary,
                                 side: BorderSide(color: tokens.border),
@@ -693,7 +693,7 @@ class _ExpandableBlockExerciseTileState
                               vertical: 10,
                             ),
                           ),
-                          child: const Text(AppStrings.saveChangesButton),
+                          child: Text(AppStrings.saveChangesButton),
                         ),
                     ],
                   ),
@@ -779,17 +779,17 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
   }
 
   static const _groupings = [
-    ('straight_set', 'Straight Set'),
-    ('superset', 'Superset'),
-    ('circuit', 'Circuit'),
+    'straight_set',
+    'superset',
+    'circuit',
   ];
 
   static const _protocols = [
-    ('fixed_rest', 'Fixed Rest'),
-    ('emom', 'EMOM'),
-    ('amrap', 'AMRAP'),
-    ('tabata', 'Tabata'),
-    ('for_time', 'For Time'),
+    'fixed_rest',
+    'emom',
+    'amrap',
+    'tabata',
+    'for_time',
   ];
 
   @override
@@ -886,7 +886,7 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
               TextField(
                 key: const Key('add_block_name_field'),
                 controller: _nameController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.blockNameLabel,
                   hintText: AppStrings.blockNameHint,
                 ),
@@ -902,12 +902,11 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _groupings.map((entry) {
-                  final (value, label) = entry;
+                children: _groupings.map((value) {
                   final selected = _groupingType == value;
                   return _DialogChip(
                     chipKey: Key('block_grouping_$value'),
-                    label: label,
+                    label: AppStrings.groupingType(value),
                     selected: selected,
                     accent: tokens.info,
                     tokens: tokens,
@@ -926,12 +925,11 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _protocols.map((entry) {
-                  final (value, label) = entry;
+                children: _protocols.map((value) {
                   final selected = _timingProtocol == value;
                   return _DialogChip(
                     chipKey: Key('block_protocol_$value'),
-                    label: label,
+                    label: AppStrings.timingProtocol(value),
                     selected: selected,
                     accent: tokens.warning,
                     tokens: tokens,
@@ -949,7 +947,7 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-          child: const Text(AppStrings.cancelButton),
+          child: Text(AppStrings.cancelButton),
         ),
         ElevatedButton(
           key: const Key('confirm_add_block_button'),
@@ -971,7 +969,7 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
           controller: _restController,
           keyboardType: TextInputType.number,
           style: AppTypography.mono,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: AppStrings.restSecondsLabel,
           ),
         ),
@@ -982,7 +980,7 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
                 controller: _intervalController,
                 keyboardType: TextInputType.number,
                 style: AppTypography.mono,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.intervalSecondsLabel,
                 ),
               ),
@@ -993,7 +991,7 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
                 controller: _totalMinutesController,
                 keyboardType: TextInputType.number,
                 style: AppTypography.mono,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.totalMinutesLabel,
                 ),
               ),
@@ -1004,7 +1002,7 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
           controller: _durationController,
           keyboardType: TextInputType.number,
           style: AppTypography.mono,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: AppStrings.durationSecondsLabel,
           ),
         ),
@@ -1015,7 +1013,7 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
                 controller: _workController,
                 keyboardType: TextInputType.number,
                 style: AppTypography.mono,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.workSecondsLabel,
                 ),
               ),
@@ -1026,7 +1024,7 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
                 controller: _tabataRestController,
                 keyboardType: TextInputType.number,
                 style: AppTypography.mono,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.restSecondsLabel,
                 ),
               ),
@@ -1037,7 +1035,7 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
                 controller: _roundsController,
                 keyboardType: TextInputType.number,
                 style: AppTypography.mono,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.roundsLabel,
                 ),
               ),
@@ -1048,7 +1046,7 @@ class _AddBlockDialogState extends State<AddBlockDialog> {
           controller: _timeCapController,
           keyboardType: TextInputType.number,
           style: AppTypography.mono,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: AppStrings.timeCapSecondsLabel,
           ),
         ),
@@ -1138,7 +1136,7 @@ class _AddExerciseDialogState extends ConsumerState<AddExerciseDialog> {
             TextField(
               key: const Key('add_exercise_search'),
               onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: AppStrings.searchExercisesHint,
                 prefixIcon: Icon(Icons.search_rounded, size: 18),
                 isDense: true,
@@ -1157,6 +1155,7 @@ class _AddExerciseDialogState extends ConsumerState<AddExerciseDialog> {
                       : items
                           .where(
                             (e) =>
+                                e.displayName.toLowerCase().contains(_query) ||
                                 e.name.toLowerCase().contains(_query) ||
                                 e.muscleGroupLabel
                                     .toLowerCase()
@@ -1186,7 +1185,7 @@ class _AddExerciseDialogState extends ConsumerState<AddExerciseDialog> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      ex.name,
+                                      ex.displayName,
                                       style: AppTypography.label.copyWith(
                                         fontSize: 13,
                                       ),
@@ -1220,7 +1219,7 @@ class _AddExerciseDialogState extends ConsumerState<AddExerciseDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text(AppStrings.cancelButton),
+          child: Text(AppStrings.cancelButton),
         ),
       ],
     );
@@ -1299,7 +1298,7 @@ class _EditRoutineDialogState extends State<EditRoutineDialog> {
                 validator: (val) => (val == null || val.trim().isEmpty)
                     ? AppStrings.routineNameRequired
                     : null,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.routineNameLabel,
                   hintText: AppStrings.routineNameHint,
                 ),
@@ -1309,7 +1308,7 @@ class _EditRoutineDialogState extends State<EditRoutineDialog> {
                 key: const Key('edit_routine_description_field'),
                 controller: _descriptionController,
                 maxLines: 3,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.routineDescriptionLabel,
                   hintText: AppStrings.routineDescriptionHint,
                 ),
@@ -1322,13 +1321,13 @@ class _EditRoutineDialogState extends State<EditRoutineDialog> {
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-          child: const Text(AppStrings.cancelButton),
+          child: Text(AppStrings.cancelButton),
         ),
         ElevatedButton(
           key: const Key('confirm_edit_routine_button'),
           onPressed: _confirm,
           style: ElevatedButton.styleFrom(minimumSize: const Size(100, 42)),
-          child: const Text(AppStrings.saveChangesButton),
+          child: Text(AppStrings.saveChangesButton),
         ),
       ],
     );

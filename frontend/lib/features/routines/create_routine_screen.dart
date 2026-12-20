@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/network/api_exception.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
@@ -170,6 +171,7 @@ class _CreateRoutineScreenState extends ConsumerState<CreateRoutineScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -202,7 +204,7 @@ class _CreateRoutineScreenState extends ConsumerState<CreateRoutineScreen> {
                         onPressed:
                             _submitting ? null : () => context.go('/routines'),
                         icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                        label: const Text(AppStrings.backToRoutines),
+                        label: Text(AppStrings.backToRoutines),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
@@ -266,7 +268,7 @@ class _CreateRoutineScreenState extends ConsumerState<CreateRoutineScreen> {
                                 (val == null || val.trim().isEmpty)
                                     ? AppStrings.routineNameRequired
                                     : null,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               labelText: AppStrings.routineNameLabel,
                               hintText: AppStrings.routineNameHint,
                             ),
@@ -279,7 +281,7 @@ class _CreateRoutineScreenState extends ConsumerState<CreateRoutineScreen> {
                             key: const Key('create_routine_description_field'),
                             controller: _descriptionController,
                             maxLines: 2,
-                            decoration: const InputDecoration(
+                            decoration: InputDecoration(
                               labelText: AppStrings.routineDescriptionLabel,
                               hintText: AppStrings.routineDescriptionHint,
                             ),
@@ -336,7 +338,7 @@ class _CreateRoutineScreenState extends ConsumerState<CreateRoutineScreen> {
                           key: const Key('add_block_button'),
                           onPressed: _submitting ? null : _openAddBlockModal,
                           icon: const Icon(Icons.layers_outlined, size: 18),
-                          label: const Text(AppStrings.addBlockButton),
+                          label: Text(AppStrings.addBlockButton),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.brand,
                             padding: const EdgeInsets.symmetric(
@@ -367,7 +369,7 @@ class _CreateRoutineScreenState extends ConsumerState<CreateRoutineScreen> {
                                   ),
                                 )
                               : const Icon(Icons.check_rounded, size: 18),
-                          label: const Text(AppStrings.createRoutineButton),
+                          label: Text(AppStrings.createRoutineButton),
                           style: ElevatedButton.styleFrom(
                             minimumSize: const Size(180, 48),
                           ),

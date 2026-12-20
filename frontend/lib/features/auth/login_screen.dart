@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:ironcraft/features/auth/widgets/auth_shell.dart';
@@ -38,6 +39,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final authState = ref.watch(authProvider);
     final theme = Theme.of(context);
 
@@ -62,7 +64,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ref.read(authProvider.notifier).clearError();
                       context.go('/register');
                     },
-              child: const Text(AppStrings.createAccountLink),
+              child: Text(AppStrings.createAccountLink),
             ),
           ),
         ],
@@ -87,7 +89,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   autofillHints: const [AutofillHints.email],
                   validator: AuthValidators.email,
                   onChanged: (_) => ref.read(authProvider.notifier).clearError(),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppStrings.emailLabel,
                     hintText: AppStrings.emailHint,
                     prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
@@ -146,7 +148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       minimumSize: Size.zero,
                       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    child: const Text(AppStrings.forgotPasswordLink),
+                    child: Text(AppStrings.forgotPasswordLink),
                   ),
                 ),
               ),
@@ -198,7 +200,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             color: AppColors.onBrand,
                           ),
                         )
-                      : const Text(AppStrings.loginButton),
+                      : Text(AppStrings.loginButton),
                 ),
               ),
             ],

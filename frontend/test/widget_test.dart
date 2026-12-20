@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:ironcraft/core/config/app_config.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/network/api_exception.dart';
 import 'package:ironcraft/core/network/dio_client.dart';
 import 'package:ironcraft/core/network/token_storage.dart';
@@ -42,6 +43,18 @@ class _MemoryTokenStorage implements TokenStorage {
   @override
   Future<void> clear() async {
     _tokens = null;
+  }
+}
+
+class _MemoryLanguageStorage implements LanguageStorage {
+  String? _code;
+
+  @override
+  Future<String?> read() async => _code;
+
+  @override
+  Future<void> write(String code) async {
+    _code = code;
   }
 }
 
@@ -1486,6 +1499,244 @@ void main() {
     expect(find.text('User A Routine'), findsNothing);
     expect(find.text('User B Squat'), findsOneWidget);
     expect(find.text('User B Routine'), findsOneWidget);
+  });
+
+  testWidgets(
+      'PT finish skips routine sync dialog; TV mode hides Next on last set and Cancel discards without saving',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    const trainerUser = AuthUser(
+      id: 'trainer-2',
+      email: 'coach2@ironcraft.app',
+      fullName: 'Coach Two',
+      role: 'trainer',
+      isActive: true,
+    );
+    const singleSetRoutine = RoutineModel(
+      id: 'r-single',
+      userId: 'trainer-2',
+      name: 'Single Set Test',
+      blocks: [
+        WorkoutBlockModel(
+          id: 'b-1',
+          orderIndex: 0,
+          groupingType: 'straight_set',
+          timingProtocol: 'fixed_rest',
+          timingConfig: {'rest_seconds': 60},
+          exercises: [
+            BlockExerciseModel(
+              id: 'be-1',
+              exerciseId: 'ex-1',
+              orderIndex: 0,
+              sets: 1,
+              reps: 10,
+              weightKg: 40,
+              exercise: RoutineExerciseSummary(
+                id: 'ex-1',
+                name: 'Goblet Squat',
+                slug: 'goblet-squat',
+                muscleGroup: 'quads',
+                equipment: 'dumbbell',
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+
+    final fakeAuthRepo = _FakeAuthRepository(trainerUser);
+    final fakeRoutineRepo = _FakeRoutineRepository(singleSetRoutine);
+    final fakeSessionRepo = _FakeWorkoutSessionRepository();
+    final fakeTrainerRepo = _FakeTrainerRepository();
+    await fakeTrainerRepo.createClient(name: 'Maya');
+    await fakeTrainerRepo.createGroup(name: 'Morning Crew', clientIds: ['c-1']);
+
+    final storage = _MemoryTokenStorage();
+    await storage.write(
+      const StoredSessionTokens(
+        accessToken: 'access-t2',
+        refreshToken: 'refresh-t2',
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(storage),
+          authRepositoryProvider.overrideWithValue(fakeAuthRepo),
+          dashboardRepositoryProvider.overrideWithValue(
+            _FakeDashboardRepository(
+              const DashboardSummaryModel(
+                topExercises: [],
+                recentRoutines: [singleSetRoutine],
+              ),
+            ),
+          ),
+          routineRepositoryProvider.overrideWithValue(fakeRoutineRepo),
+          routinesProvider.overrideWith((ref) async => [singleSetRoutine]),
+          workoutSessionRepositoryProvider.overrideWithValue(fakeSessionRepo),
+          trainerRepositoryProvider.overrideWithValue(fakeTrainerRepo),
+          healthProvider.overrideWith(
+            (ref) async => const HealthStatus(
+              status: 'ok',
+              environment: 'test',
+            ),
+          ),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // 1) Launch Group TV mode on 1-set routine -> Next is hidden, Cancel discards
+    await tester.tap(find.byKey(const Key('nav_item_routines')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('start_routine_r-single')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('mode_option_group_training')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_start_mode_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.byKey(const Key('group_tv_session_screen')), findsOneWidget);
+    expect(find.byKey(const Key('tv_next_button')), findsNothing);
+    expect(find.byKey(const Key('tv_cancel_button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('tv_cancel_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('tv_confirm_discard_button')));
+    await tester.pumpAndSettle();
+
+    expect(fakeSessionRepo.sessions, isEmpty);
+
+    // 2) Launch Personal Training -> Cancel workout button exists; Finish skips sync_routine_dialog
+    await tester.tap(find.byKey(const Key('start_routine_r-single')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('mode_option_personal_training')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_start_mode_button')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.byKey(const Key('pt_client_badge')), findsOneWidget);
+    expect(find.byKey(const Key('cancel_workout_button')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('finish_workout_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('confirm_finish_workout_button')));
+    await tester.pumpAndSettle();
+
+    // Sync routine dialog must NOT appear for personal_training
+    expect(find.byKey(const Key('sync_routine_dialog')), findsNothing);
+    expect(fakeSessionRepo.sessions.length, 1);
+    expect(fakeSessionRepo.sessions.first.sessionMode, 'personal_training');
+  });
+
+  testWidgets(
+      'language selector switches app to Spanish and persists across sessions',
+      (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(() => AppStrings.setLanguage(AppLanguage.en));
+
+    final langStorage = _MemoryLanguageStorage();
+    final fakeAuthRepo = _FakeAuthRepository(
+      const AuthUser(
+        id: 'u-es',
+        email: 'es@ironcraft.app',
+        fullName: 'Lucia',
+        role: 'user',
+        isActive: true,
+      ),
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          tokenStorageProvider.overrideWithValue(_MemoryTokenStorage()),
+          languageStorageProvider.overrideWithValue(langStorage),
+          authRepositoryProvider.overrideWithValue(fakeAuthRepo),
+          dashboardRepositoryProvider.overrideWithValue(
+            _FakeDashboardRepository(
+              const DashboardSummaryModel(topExercises: [], recentRoutines: []),
+            ),
+          ),
+          healthProvider.overrideWith(
+            (ref) async => const HealthStatus(
+              status: 'ok',
+              environment: 'test',
+            ),
+          ),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+
+    // Switch to Spanish via flag selector on Login
+    await tester.tap(find.byKey(const Key('language_selector_button')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('language_option_es')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bienvenido de nuevo'), findsOneWidget);
+    expect(await langStorage.read(), 'es');
+
+    // Navigate to Register -> stays in Spanish
+    await tester.tap(find.byKey(const Key('go_to_register_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Crea tu cuenta'), findsOneWidget);
+    expect(find.text('Cuenta Usuario'), findsOneWidget);
+    expect(find.text('Cuenta Entrenador'), findsOneWidget);
+
+    // Simulate new app session with persisted 'es' in storage
+    AppStrings.setLanguage(AppLanguage.en);
+    final persistedTokens = _MemoryTokenStorage();
+    await persistedTokens.write(
+      const StoredSessionTokens(accessToken: 'a', refreshToken: 'r'),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        key: const ValueKey('fresh-session'),
+        overrides: [
+          tokenStorageProvider.overrideWithValue(persistedTokens),
+          languageStorageProvider.overrideWithValue(langStorage),
+          authRepositoryProvider.overrideWithValue(fakeAuthRepo),
+          dashboardRepositoryProvider.overrideWithValue(
+            _FakeDashboardRepository(
+              const DashboardSummaryModel(topExercises: [], recentRoutines: []),
+            ),
+          ),
+          healthProvider.overrideWith(
+            (ref) async => const HealthStatus(
+              status: 'ok',
+              environment: 'test',
+            ),
+          ),
+        ],
+        child: const IronCraftApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Inicio'), findsOneWidget);
+    expect(find.text('Ejercicios'), findsWidgets);
+    expect(find.text('Rutinas'), findsWidgets);
+    expect(find.text('Sesiones'), findsWidgets);
+    expect(
+      AppStrings.exerciseName('barbell-back-squat', 'Barbell Back Squat'),
+      'Sentadilla con barra',
+    );
+    expect(AppStrings.groupingType('straight_set'), 'Serie convencional');
   });
 }
 

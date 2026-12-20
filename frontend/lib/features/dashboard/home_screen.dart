@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
@@ -22,6 +23,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final user = ref.watch(authProvider).user;
@@ -104,7 +106,7 @@ class HomeScreen extends ConsumerWidget {
                         ElevatedButton(
                           onPressed: () =>
                               ref.invalidate(dashboardSummaryProvider),
-                          child: const Text(AppStrings.retryButton),
+                          child: Text(AppStrings.retryButton),
                         ),
                       ],
                     ),
@@ -523,7 +525,7 @@ class _TopExerciseRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          item.name,
+                          item.displayName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.title.copyWith(fontSize: 14),
@@ -633,7 +635,7 @@ class _RecentRoutinesCard extends StatelessWidget {
               ),
               TextButton(
                 onPressed: onViewAll,
-                child: const Text(AppStrings.viewAllLink),
+                child: Text(AppStrings.viewAllLink),
               ),
             ],
           ),
@@ -656,7 +658,7 @@ class _RecentRoutinesCard extends StatelessWidget {
                   ElevatedButton.icon(
                     onPressed: onCreateNew,
                     icon: const Icon(Icons.add_rounded, size: 16),
-                    label: const Text(AppStrings.newRoutineButton),
+                    label: Text(AppStrings.newRoutineButton),
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(0, 40),
                     ),
@@ -739,7 +741,7 @@ class _RecentRoutineRow extends StatelessWidget {
                   key: Key('home_start_routine_${routine.id}'),
                   onPressed: onStart,
                   icon: const Icon(Icons.play_arrow_rounded, size: 16),
-                  label: const Text(AppStrings.startShortButton),
+                  label: Text(AppStrings.startShortButton),
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(0, 34),
                     padding: const EdgeInsets.symmetric(

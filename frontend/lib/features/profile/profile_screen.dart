@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
 import 'package:ironcraft/features/auth/auth_models.dart';
@@ -134,6 +135,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final user = ref.watch(authProvider).user;
@@ -303,7 +305,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               key: const Key('profile_name_field'),
               controller: _nameController,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: AppStrings.fullNameLabel,
                 hintText: AppStrings.fullNameHint,
               ),
@@ -319,7 +321,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 if (!_emailRegex.hasMatch(v)) return AppStrings.emailInvalid;
                 return null;
               },
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: AppStrings.emailLabel,
                 hintText: AppStrings.emailHint,
               ),
@@ -351,7 +353,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             color: AppColors.onBrand,
                           ),
                         )
-                      : const Text(AppStrings.saveProfileButton),
+                      : Text(AppStrings.saveProfileButton),
                 ),
               ),
             ),
@@ -489,7 +491,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 color: AppColors.brand,
                               ),
                             )
-                          : const Text(AppStrings.updatePasswordButton),
+                          : Text(AppStrings.updatePasswordButton),
                     ),
                   ),
                 ),
@@ -527,7 +529,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                         )
                       : const Icon(Icons.logout_rounded, size: 18),
-                  label: const Text(AppStrings.logOutButton),
+                  label: Text(AppStrings.logOutButton),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.error,
                     side: BorderSide(

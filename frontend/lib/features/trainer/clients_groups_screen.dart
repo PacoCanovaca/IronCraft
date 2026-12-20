@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/app_nav_shell.dart';
 import 'package:ironcraft/features/sessions/sessions_screen.dart';
@@ -149,7 +150,7 @@ class _ClientsGroupsScreenState extends ConsumerState<ClientsGroupsScreen> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-            child: const Text(AppStrings.cancelButton),
+            child: Text(AppStrings.cancelButton),
           ),
           ElevatedButton(
             key: const Key('confirm_delete_trainer_entity_button'),
@@ -159,7 +160,7 @@ class _ClientsGroupsScreenState extends ConsumerState<ClientsGroupsScreen> {
               foregroundColor: AppColors.textPrimary,
               minimumSize: const Size(96, 42),
             ),
-            child: const Text(AppStrings.deleteButton),
+            child: Text(AppStrings.deleteButton),
           ),
         ],
       ),
@@ -168,6 +169,7 @@ class _ClientsGroupsScreenState extends ConsumerState<ClientsGroupsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final clientsAsync = ref.watch(clientsProvider);
@@ -289,7 +291,7 @@ class _ClientsGroupsScreenState extends ConsumerState<ClientsGroupsScreen> {
                         controller: _searchController,
                         onChanged: (val) =>
                             setState(() => _query = val.trim().toLowerCase()),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
                           prefixIcon: Icon(Icons.search_rounded, size: 18),
                           hintText: AppStrings.searchClientsHint,
@@ -328,7 +330,7 @@ class _ClientsGroupsScreenState extends ConsumerState<ClientsGroupsScreen> {
       error: (_, _) => Center(
         child: ElevatedButton(
           onPressed: () => ref.invalidate(clientsProvider),
-          child: const Text(AppStrings.retryButton),
+          child: Text(AppStrings.retryButton),
         ),
       ),
       data: (clients) {
@@ -389,7 +391,7 @@ class _ClientsGroupsScreenState extends ConsumerState<ClientsGroupsScreen> {
       error: (_, _) => Center(
         child: ElevatedButton(
           onPressed: () => ref.invalidate(clientGroupsProvider),
-          child: const Text(AppStrings.retryButton),
+          child: Text(AppStrings.retryButton),
         ),
       ),
       data: (groups) {
@@ -473,6 +475,7 @@ class _ClientOrGroupDetailScreenState
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final sessionsAsync = ref.watch(workoutSessionsProvider);
@@ -480,7 +483,9 @@ class _ClientOrGroupDetailScreenState
     final isCompact = screenWidth < 600;
     final horizontalPadding = isCompact ? 16.0 : 32.0;
 
-    String title = widget.isGroup ? 'Group' : 'Client';
+    String title = widget.isGroup
+        ? (AppStrings.isEs ? 'Grupo' : 'Group')
+        : (AppStrings.isEs ? 'Cliente' : 'Client');
     String? subtitle;
     List<ClientModel> members = const [];
 
@@ -531,7 +536,7 @@ class _ClientOrGroupDetailScreenState
                   child: TextButton.icon(
                     onPressed: () => context.go('/clients'),
                     icon: const Icon(Icons.arrow_back_rounded, size: 18),
-                    label: const Text(AppStrings.backToClients),
+                    label: Text(AppStrings.backToClients),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -908,14 +913,14 @@ class _ClientFormDialogState extends State<_ClientFormDialog> {
                     ? AppStrings.clientNameRequired
                     : null,
                 decoration:
-                    const InputDecoration(labelText: AppStrings.clientNameLabel),
+                    InputDecoration(labelText: AppStrings.clientNameLabel),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 key: const Key('client_email_field'),
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.clientEmailLabel,
                 ),
               ),
@@ -924,7 +929,7 @@ class _ClientFormDialogState extends State<_ClientFormDialog> {
                 key: const Key('client_notes_field'),
                 controller: _notesController,
                 maxLines: 2,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: AppStrings.clientNotesLabel,
                 ),
               ),
@@ -936,13 +941,13 @@ class _ClientFormDialogState extends State<_ClientFormDialog> {
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-          child: const Text(AppStrings.cancelButton),
+          child: Text(AppStrings.cancelButton),
         ),
         ElevatedButton(
           key: const Key('save_client_button'),
           onPressed: _submit,
           style: ElevatedButton.styleFrom(minimumSize: const Size(100, 42)),
-          child: const Text(AppStrings.saveChangesButton),
+          child: Text(AppStrings.saveChangesButton),
         ),
       ],
     );
@@ -1032,7 +1037,7 @@ class _GroupFormDialogState extends State<_GroupFormDialog> {
                   validator: (v) => (v == null || v.trim().isEmpty)
                       ? AppStrings.groupNameRequired
                       : null,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppStrings.groupNameLabel,
                   ),
                 ),
@@ -1041,7 +1046,7 @@ class _GroupFormDialogState extends State<_GroupFormDialog> {
                   key: const Key('group_desc_field'),
                   controller: _descController,
                   maxLines: 2,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: AppStrings.routineDescriptionLabel,
                   ),
                 ),
@@ -1087,13 +1092,13 @@ class _GroupFormDialogState extends State<_GroupFormDialog> {
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
           style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-          child: const Text(AppStrings.cancelButton),
+          child: Text(AppStrings.cancelButton),
         ),
         ElevatedButton(
           key: const Key('save_group_button'),
           onPressed: _submit,
           style: ElevatedButton.styleFrom(minimumSize: const Size(100, 42)),
-          child: const Text(AppStrings.saveChangesButton),
+          child: Text(AppStrings.saveChangesButton),
         ),
       ],
     );

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/network/api_exception.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/features/auth/auth_repository.dart';
@@ -61,6 +62,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
 
@@ -78,7 +80,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             key: const Key('back_to_login_button'),
             onPressed: _isSubmitting ? null : () => context.go('/login'),
             icon: const Icon(Icons.arrow_back_rounded, size: 18),
-            label: const Text(AppStrings.backToSignInLink),
+            label: Text(AppStrings.backToSignInLink),
           ),
         ),
       ),
@@ -119,7 +121,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   identifier: 'forgot-back-to-signin-cta',
                   child: ElevatedButton(
                     onPressed: () => context.go('/login'),
-                    child: const Text(AppStrings.backToSignInLink),
+                    child: Text(AppStrings.backToSignInLink),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -133,7 +135,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                   ),
-                  child: const Text(AppStrings.sendAnotherLinkButton),
+                  child: Text(AppStrings.sendAnotherLinkButton),
                 ),
               ],
             )
@@ -162,7 +164,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                           }
                         },
                         onFieldSubmitted: (_) => _submit(),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: AppStrings.emailLabel,
                           hintText: AppStrings.emailHint,
                           prefixIcon: Icon(Icons.mail_outline_rounded, size: 20),
@@ -184,7 +186,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                                   color: AppColors.onBrand,
                                 ),
                               )
-                            : const Text(AppStrings.sendResetLinkButton),
+                            : Text(AppStrings.sendResetLinkButton),
                       ),
                     ),
                   ],

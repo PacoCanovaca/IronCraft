@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ironcraft/core/l10n/app_strings.dart';
+import 'package:ironcraft/core/l10n/language_provider.dart';
 import 'package:ironcraft/core/theme/app_tokens.dart';
 import 'package:ironcraft/core/widgets/ironcraft_logo_mark.dart';
+import 'package:ironcraft/core/widgets/language_selector_button.dart';
 import 'package:ironcraft/features/auth/auth_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,6 +53,7 @@ class _AppNavShellState extends ConsumerState<AppNavShell>
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(languageProvider);
     final theme = Theme.of(context);
     final tokens = theme.extension<AppThemeTokens>() ?? AppThemeTokens.dark;
     final user = ref.watch(authProvider).user;
@@ -183,6 +186,10 @@ class _TopNavBar extends StatelessWidget {
     final actions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (isDesktop) ...[
+          const LanguageSelectorButton(),
+          const SizedBox(width: 8),
+        ],
         if (!isMobile) ...[
           Semantics(
             identifier: 'navbar-profile-button',
@@ -216,6 +223,10 @@ class _TopNavBar extends StatelessWidget {
               ),
             ),
           ),
+          const SizedBox(width: 8),
+        ],
+        if (isTablet || isMobile) ...[
+          const LanguageSelectorButton(),
           const SizedBox(width: 8),
         ],
         Semantics(
